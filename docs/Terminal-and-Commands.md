@@ -4,7 +4,7 @@ The desktop page has a terminal at the bottom. It shows what your program prints
 define in Python. The same commands appear in the [phone and tablet app](Phone-and-Tablet-App.md) as a list
 to tap.
 
-![The terminal: output, the hints row, and the input line with the current set](images/terminal.png)
+![The terminal: output, the hints row, and the input line with the current set](images/terminal-output.png)
 
 From top to bottom: the output, a row of hints (what can be typed next) with the buttons of the terminal on
 the right, and the input line. The orange badges in front of the input show the set you are in, here
