@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+/dist/
+.venv/
+venv/
+
+# JavaScript libraries (the built front end in bilbolab_gui/dist IS part of the repository)
+node_modules
+
+# editors and systems
+.idea/
+.vscode/
+.DS_Store

@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bilbolab-gui"
+version = "0.1.0"
+description = "A web GUI framework for robots, experiments and lab setups, driven from Python"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Dustin Lehmann"}]
+keywords = ["gui", "robotics", "dashboard", "websocket", "control", "teaching"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Software Development :: User Interfaces",
+]
+dependencies = [
+    "numpy",
+    "aiohttp",
+    "websocket-server",
+    "websocket-client",
+    "orjson",
+    "dacite",
+    "psutil",
+    "pillow",
+]
+
+[project.optional-dependencies]
+plots = ["matplotlib"]
+camera = ["opencv-python", "flask"]
+terminal = ["flask", "flask-cors", "flask-socketio"]
+all = ["matplotlib", "opencv-python", "flask", "flask-cors", "flask-socketio"]
+
+[project.urls]
+Homepage = "https://github.com/dustin-lehmann/bilbolab-gui"
+Documentation = "https://github.com/dustin-lehmann/bilbolab-gui/wiki"
+Issues = "https://github.com/dustin-lehmann/bilbolab-gui/issues"
+
+[tool.setuptools.packages.find]
+include = ["bilbolab_gui*"]
+exclude = ["bilbolab_gui.node_modules*", "bilbolab_gui.dist*"]
+
+[tool.setuptools.package-data]
+# the package folder is also the front-end project: ship the built front end and its sources, not node_modules
+bilbolab_gui = [
+    "dist/**/*",
+    "lib/**/*",
+    "babylon/**/*",
+    "*.html",
+    "*.js",
+    "*.json",
+]
+
+[tool.setuptools.exclude-package-data]
+bilbolab_gui = ["node_modules/**/*", "**/__pycache__/*"]

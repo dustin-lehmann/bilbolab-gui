@@ -1,0 +1,95 @@
+# Plots, map and 3D
+
+## Realtime plot
+
+A plot that scrolls with time. Give it axes and time series, then one value per series whenever you have one.
+
+```python
+from bilbolab_gui.plots import RT_Plot_Widget
+
+plot = RT_Plot_Widget(widget_id='motion', plot_config={
+    'title': 'Motion', 'x_axis_config': {'window_time': 20}, 'buffer_size': 600})
+plot.plot.add_y_axis('speed', config={'label': 'Speed [m/s]', 'side': 'left', 'min': -1.5, 'max': 1.5})
+plot.plot.add_y_axis('pitch', config={'label': 'Pitch [deg]', 'side': 'right', 'min': -30, 'max': 30,
+                                       'grid': False})
+speed = plot.plot.add_timeseries('speed', config={'y_axis': 'speed', 'name': 'speed',
+                                                  'color': [0.3, 0.65, 0.95, 1], 'width': 2})
+target = plot.plot.add_timeseries('target', config={'y_axis': 'speed', 'name': 'target',
+                                                    'color': [0.8, 0.8, 0.8, 0.7], 'line_dash': [6, 4]})
+page.add(plot, row=1, column=1, width=24, height=10)
+
+speed.set_value(robot.speed)        # in your loop
+target.set_value(robot.target_speed)
+```
+
+![Plots](images/widgets-plots.jpg)
+
+## Line plot
+
+For a curve that is replaced as a whole, such as the result of an experiment:
+
+```python
+from bilbolab_gui.plots import LinePlotWidget
+
+curve = LinePlotWidget(widget_id='curve', title='Step response')
+curve.plot.add_y_axis('y', label='Amplitude', min=-1.2, max=1.2)
+curve.plot.x_axis.set(min=0, max=10, ticks_mode='auto', label='Time [s]')
+series = curve.plot.add_series('response', y_axis='y', width=2, color=[0.3, 0.8, 0.6])
+series.set([(0, 0), (1, 0.6), (2, 0.9), (3, 1.0)])
+```
+
+A matplotlib figure can be shown with `UpdatableImageWidget.setFromMatplotLib(fig)`.
+
+## Map
+
+A 2D map in metres with objects you move from Python, and clicks reported back.
+
+```python
+from bilbolab_gui.map import MapWidget, Agent, Circle, Rectangle, Point, Line
+
+map_widget = MapWidget(widget_id='map', limits={'x': [-2, 2], 'y': [-1.5, 1.5]}, origin=[0, 0], tiles=True,
+                       tile_size=0.5, show_grid=True, major_grid_size=1, minor_grid_size=0.5)
+the_map = map_widget.map
+
+robot = Agent('robot', x=0, y=0, psi=0, color=[0, 0.7, 0.9, 1], size=0.09, name='Robot', show_trail=True)
+the_map.addObject(robot)
+the_map.addObject(Circle('pillar', x=1, y=0.5, radius=0.2, color=[0.8, 0.4, 0.2, 0.5]))
+
+robot.update({'x': 0.4, 'y': 0.1, 'psi': 0.3})                       # in your loop
+the_map.events.double_click.on(lambda data, *a, **kw: go_to(data['x'], data['y']))
+```
+
+Objects: `Point`, `Line`, `Circle`, `Ellipse`, `Rectangle`, `Agent`, `VisionAgent` (an agent with a field of
+view), `CoordinateSystem`, and `MapObjectGroup` to show and hide several at once.
+
+![Map](images/showcase-mission.jpg)
+
+## 3D scene
+
+A BabylonJS scene with objects you place and move from Python.
+
+```python
+from bilbolab_gui.scene3d import (BabylonWidget, BabylonVisualization, BabylonConfig, BabylonCamera,
+                                  CheckeredFloor, Box, Cylinder, PathDrawing, BabylonBilbo)
+
+scene_widget = BabylonWidget(widget_id='scene')
+scene = BabylonVisualization(id='babylon', babylon_config={'title': 'Testbed'}, config=BabylonConfig(
+    camera=BabylonCamera(name='Default', target=[0, 0, 0], alpha=-1.0, beta=1.0, radius=4.0)))
+scene_widget.set_babylon(scene)
+page.add(scene_widget, row=1, column=1, width=36, height=18)
+
+scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=8, tiles_y=6))
+box = Box('box', color=[0.8, 0.4, 0.25], size={'x': 0.3, 'y': 1.0, 'z': 0.3})
+box.setPosition(x=0.5, y=0, z=0.15)
+scene.addObject(box)
+robot = BabylonBilbo('robot', text='1', color=[0.0, 0.7, 0.9])
+scene.addObject(robot)
+
+scene.start()            # before gui.start()
+robot.set_state(x=0.4, y=0.1, theta=0.05, psi=0.3)      # in your loop
+scene.callbacks.floor_doubleclick.register(lambda x, y, *a, **kw: go_to(x, y))
+```
+
+![3D](images/showcase-drive.jpg)
+
+`python -m examples.babylon.babylon_example` shows objects, camera presets and markers placed by clicking.

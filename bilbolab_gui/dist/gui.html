@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>BILBOLab</title>
+    <link rel="icon" href="./assets/bilbo_icon-B6oks17X.png" type="image/x-icon"/>
+    <!-- Theme layer. Loaded last; only active while <html data-theme="modern">. See docs/legacy-look/README.md -->
+    <script>
+        // Theme: "modern" (default), "light" (modern with light colors) or "legacy" (the original hand-written look).
+        // Switch with ?theme=legacy / ?theme=light / ?theme=modern; the choice is remembered in this browser.
+        // Alt+G shows or hides the empty grid cells in the modern theme.
+        (function () {
+            const THEMES = ['modern', 'light', 'legacy'];
+            let theme = 'modern';
+            try {
+                const requested = new URLSearchParams(window.location.search).get('theme');
+                if (THEMES.includes(requested)) window.localStorage.setItem('bilbolab_gui_theme', requested);
+                const stored = window.localStorage.getItem('bilbolab_gui_theme');
+                if (THEMES.includes(stored)) theme = stored;
+            } catch (e) { /* storage unavailable: keep the default */ }
+            // 'light' is the modern theme with another set of colors
+            document.documentElement.dataset.theme = theme === 'light' ? 'modern' : theme;
+            if (theme === 'light') document.documentElement.dataset.scheme = 'light';
+
+            window.addEventListener('keydown', (event) => {
+                if (event.altKey && event.code === 'KeyG') {
+                    event.preventDefault();
+                    document.documentElement.classList.toggle('show-grid');
+                }
+            });
+        })();
+    </script>
+    <!-- connection settings from the Python package; an empty default in development -->
+    <script src="./runtime-config.js"></script>
+  <script type="module" crossorigin src="./assets/gui-CeTB8d1K.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/objects-l0sNRNKZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/objects-DBI_WF3M.js">
+  <link rel="modulepreload" crossorigin href="./assets/babylon-qh_zTkoX.js">
+  <link rel="modulepreload" crossorigin href="./assets/websocket-BRQGYTkR.js">
+  <link rel="modulepreload" crossorigin href="./assets/map-WvZ-T_Mo.js">
+  <link rel="modulepreload" crossorigin href="./assets/rt_plot-E-IDy8rX.js">
+  <link rel="modulepreload" crossorigin href="./assets/index-CA1CrNgP.js">
+  <link rel="modulepreload" crossorigin href="./assets/mapping-C1z5OGIU.js">
+  <link rel="stylesheet" crossorigin href="./assets/babylon-CD1eAF2D.css">
+  <link rel="stylesheet" crossorigin href="./assets/map-B35atmzx.css">
+  <link rel="stylesheet" crossorigin href="./assets/rt_plot-CU6L1Y_Y.css">
+  <link rel="stylesheet" crossorigin href="./assets/mapping-CFIU7Qof.css">
+  <link rel="stylesheet" crossorigin href="./assets/gui-DyyfIuLt.css">
+  <link rel="stylesheet" crossorigin href="./assets/theme-light-DmSDWCAR.css">
+</head>
+<body>
+<!-- just the one container -->
+<div id="app"></div>
+
+<!--<script type="module" src="/main.js"></script>-->
+
+</body>
+</html>

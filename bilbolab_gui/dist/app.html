@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+    <title>BILBOLab App</title>
+    <!-- iPhone and iPad: "Add to Home Screen" opens the app full screen, without the Safari bars -->
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <meta name="apple-mobile-web-app-title" content="BILBOLab"/>
+    <link rel="apple-touch-icon" href="./assets/bilbo_icon-B6oks17X.png"/>
+    <link rel="icon" href="./assets/bilbo_icon-B6oks17X.png" type="image/x-icon"/>
+<!--    <link rel="stylesheet" href="./lib/terminal/terminal.css"/>-->
+    <script>
+        // Look of the app: "modern" (dark), "light", or "legacy" (the original look).
+        // Chosen with ?theme=... or in the settings sheet of the app; remembered on this device.
+        (function () {
+            var KEY = 'bilbolab_app_theme';
+            var THEMES = ['modern', 'light', 'legacy'];
+            function apply(theme) {
+                var root = document.documentElement;
+                if (theme === 'legacy') {
+                    root.removeAttribute('data-theme');
+                    root.removeAttribute('data-scheme');
+                } else {
+                    root.setAttribute('data-theme', 'modern');
+                    if (theme === 'light') root.setAttribute('data-scheme', 'light');
+                    else root.removeAttribute('data-scheme');
+                }
+                root.classList.add('is-app');
+            }
+            var stored = null, terminal = null;
+            try { stored = localStorage.getItem(KEY); terminal = localStorage.getItem('bilbolab_app_terminal'); } catch (e) {}
+            var asked = new URLSearchParams(location.search).get('theme');
+            var theme = THEMES.indexOf(asked) >= 0 ? asked : (THEMES.indexOf(stored) >= 0 ? stored : 'modern');
+            apply(theme);
+            if (terminal && terminal.indexOf('hidden') >= 0) document.documentElement.classList.add('app-no-terminal');
+            window.setAppTheme = function (name) {
+                if (THEMES.indexOf(name) < 0) return;
+                try { localStorage.setItem(KEY, name); } catch (e) {}
+                apply(name);
+            };
+        })();
+    </script>
+    <!-- connection settings from the Python package; an empty default in development -->
+    <script src="./runtime-config.js"></script>
+  <script type="module" crossorigin src="./assets/app-Bh0YQylE.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/objects-l0sNRNKZ.js">
+  <link rel="modulepreload" crossorigin href="./assets/objects-DBI_WF3M.js">
+  <link rel="modulepreload" crossorigin href="./assets/babylon-qh_zTkoX.js">
+  <link rel="modulepreload" crossorigin href="./assets/websocket-BRQGYTkR.js">
+  <link rel="modulepreload" crossorigin href="./assets/map-WvZ-T_Mo.js">
+  <link rel="modulepreload" crossorigin href="./assets/rt_plot-E-IDy8rX.js">
+  <link rel="modulepreload" crossorigin href="./assets/index-CA1CrNgP.js">
+  <link rel="modulepreload" crossorigin href="./assets/mapping-C1z5OGIU.js">
+  <link rel="stylesheet" crossorigin href="./assets/babylon-CD1eAF2D.css">
+  <link rel="stylesheet" crossorigin href="./assets/map-B35atmzx.css">
+  <link rel="stylesheet" crossorigin href="./assets/rt_plot-CU6L1Y_Y.css">
+  <link rel="stylesheet" crossorigin href="./assets/mapping-CFIU7Qof.css">
+  <link rel="stylesheet" crossorigin href="./assets/app-Dc7IYa5j.css">
+  <link rel="stylesheet" crossorigin href="./assets/theme-light-DmSDWCAR.css">
+</head>
+<body>
+<!-- just the one container -->
+<div id="app"></div>
+
+<!--<script type="module" src="/main.js"></script>-->
+
+</body>
+</html>

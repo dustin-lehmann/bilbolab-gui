@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>BILBOLab</title>
+    <link rel="icon" href="./lib/assets/bilbo_icon.png" type="image/x-icon"/>
+    <link rel="stylesheet" href="./lib/styles/objects.css"/>
+    <link rel="stylesheet" href="./lib/styles/styles.css"/>
+    <link rel="stylesheet" href="./lib/styles/containers.css"/>
+    <link rel="stylesheet" href="./lib/styles/widget-styles.css"/>
+    <link rel="stylesheet" href="./lib/cli_terminal/cli_terminal.css"/>
+    <link rel="stylesheet" href="./lib/map/map.css"/>
+    <link rel="stylesheet" href="./lib/styles/context_menu.css"/>
+    <link rel="stylesheet" href="./lib/plot/lineplot/lineplot.css"/>
+    <link rel="stylesheet" href="./lib/styles/layout.css"/>
+    <link rel="stylesheet" href="./lib/styles/extras.css"/>
+    <!-- Theme layer. Loaded last; only active while <html data-theme="modern">. See docs/legacy-look/README.md -->
+    <link rel="stylesheet" href="./lib/styles/theme-modern.css"/>
+    <link rel="stylesheet" href="./lib/styles/theme-light.css"/>
+    <script>
+        // Theme: "modern" (default), "light" (modern with light colors) or "legacy" (the original hand-written look).
+        // Switch with ?theme=legacy / ?theme=light / ?theme=modern; the choice is remembered in this browser.
+        // Alt+G shows or hides the empty grid cells in the modern theme.
+        (function () {
+            const THEMES = ['modern', 'light', 'legacy'];
+            let theme = 'modern';
+            try {
+                const requested = new URLSearchParams(window.location.search).get('theme');
+                if (THEMES.includes(requested)) window.localStorage.setItem('bilbolab_gui_theme', requested);
+                const stored = window.localStorage.getItem('bilbolab_gui_theme');
+                if (THEMES.includes(stored)) theme = stored;
+            } catch (e) { /* storage unavailable: keep the default */ }
+            // 'light' is the modern theme with another set of colors
+            document.documentElement.dataset.theme = theme === 'light' ? 'modern' : theme;
+            if (theme === 'light') document.documentElement.dataset.scheme = 'light';
+
+            window.addEventListener('keydown', (event) => {
+                if (event.altKey && event.code === 'KeyG') {
+                    event.preventDefault();
+                    document.documentElement.classList.toggle('show-grid');
+                }
+            });
+        })();
+    </script>
+    <!-- connection settings from the Python package; an empty default in development -->
+    <script src="./runtime-config.js"></script>
+</head>
+<body>
+<!-- just the one container -->
+<div id="app"></div>
+
+<script type="module">
+    import {GUI} from './gui.js';
+
+    window.addEventListener('DOMContentLoaded', () => {
+        // pass ONLY the single root div id + any config flags:
+        const controlGUI = new GUI(window.document.getElementById('app'), {});
+    });
+</script>
+<!--<script type="module" src="/main.js"></script>-->
+
+</body>
+</html>
