@@ -1,0 +1,77 @@
+# JoystickWidget
+
+![JoystickWidget](../images/widgets/JoystickWidget.gif)
+
+An on-screen joystick: a round base with a draggable knob that reports an (x, y) position in -1..1 (up is +y) to Python. Movement can be limited to one axis, and the knob can spring back to the centre on release.
+
+Category: [Inputs](../Widget-Reference.md#inputs)  
+Import: `from bilbolab_gui.widgets import JoystickWidget`
+
+## Example
+
+```python
+from bilbolab_gui.widgets import JoystickWidget
+
+stick = JoystickWidget('stick', title='Drive', show_values=True)
+page.add(stick, row=1, column=1, width=8, height=8)
+stick.callbacks.position_changed.register(lambda x, y, *args, **kwargs: robot.drive(forward=y, turn=x))
+```
+
+## Arguments
+
+| Argument | Meaning |
+|---|---|
+| `widget_id` | Widget id; also the default title. |
+| `fixed_axis` | None (both axes) \| 'horizontal' (y is always 0) \| 'vertical' (x is always 0). |
+| `return_to_center` | True (default) snaps the knob back to (0, 0) on release and sends (0, 0). |
+| `config` | Optional dict of options, merged with **kwargs. |
+| `**kwargs` | Options from JoystickWidgetConfig. |
+
+## Options
+
+Passed as keyword arguments, changed later with `widget.updateConfig(option=value)`. Options every widget has are on [Common options](Common-Options.md).
+
+| Option | Default | Meaning |
+|---|---|---|
+| `base_color` | `[0.35, 0.35, 0.35]` | Color of the round base (CSS variable --joystick-base-color; default [0.35, 0.35, 0.35]). |
+| `color` | `[0.2, 0.2, 0.2]` | Background color of the tile (default [0.2, 0.2, 0.2]). |
+| `continuous_updates` | `True` | true (default) sends the position while dragging, throttled to max_updates_per_second, and shows a 🔄 icon; false sends only on release and plays an 'accepted' flash. |
+| `deadzone` | `0` | Radius 0-1 around the centre that reads as (0, 0). Values outside it are rescaled so they still reach 1 at the edge. The knob itself is drawn at the raw position. |
+| `fixed_axis` | — | Set from the constructor's fixed_axis. 'horizontal' \| 'vertical' locks the knob to one axis and draws an axis indicator; null allows both axes. |
+| `knob_color` | `[0.6, 0.6, 0.6]` | Color of the knob (--joystick-knob-color; default [0.6, 0.6, 0.6]). |
+| `max_updates_per_second` | `20` | Maximum rate of continuous updates in Hz (default 20). A trailing update sends the last position. Read once when the widget is built. |
+| `return_to_center` | `True` (browser) | Set from the constructor's return_to_center. true animates the knob back to the centre over 0.2 s on release and sends (0, 0); false leaves it where it was released and sends that position. |
+| `show_values` | `False` | true shows 'X: 0.00 Y: 0.00' readouts under the base. |
+| `text_color` | `[1, 1, 1]` | Color of the title and value text. |
+| `title` | `''` (browser) | Title text above the base (default: the widget id), inserted as HTML. |
+| `visible` | `True` (browser) | false hides the widget. |
+| `x` | `0` (browser) | Set internally. The current x position, sent from Python. The initial value does not move the knob; set_position does. |
+| `y` | `0` (browser) | Set internally. The current y position, sent from Python. The initial value does not move the knob; set_position does. |
+
+## Callbacks and events
+
+Register a function with `widget.callbacks.<name>.register(f)`, or wait for the same thing with `widget.events.<name>.wait()` (see [Callbacks, events and bindings](../Callbacks-and-Bindings.md)).
+
+| Name | When | Arguments |
+|---|---|---|
+| `long_click` | Never in practice. Python handles 'joystick_long_click', but the joystick JS never sends it. | No arguments. |
+| `position_changed` | On each joystick_change event from the browser: while dragging (with continuous_updates), and once on release ((0, 0) when return_to_center, else the final position). Not fired by set_position(). | Two positional arguments: x, y as floats in -1..1 (y is positive upwards). |
+
+## Methods and properties
+
+| | |
+|---|---|
+| `x (property, read-only)` | Last x position received from the browser or set with set_position. |
+| `y (property, read-only)` | Last y position. |
+| `position (property, read-only)` | (x, y) tuple. |
+| `set_position(x, y)` | Clamps to -1..1, applies fixed_axis, stores the position and moves the knob in the browser. Does not fire position_changed. |
+| `fixed_axis / return_to_center (attributes)` | Axis lock and spring-back setting. Change them with updateConfig(fixed_axis=...). |
+
+## Good to know
+
+- With continuous_updates=False and return_to_center=True, Python only ever receives (0, 0) on release, never the dragged position.
+- A config update from Python rebuilds the base and knob without re-attaching the pointer listeners, so the joystick stops responding to drags after updateConfig.
+- Once fixed_axis has been set, the browser keeps the axis lock even if it is later set back to null.
+
+---
+Source: `bilbolab_gui/lib/objects/python/joystick.py`. This page is generated by `tools/widget_docs.py`; edit the descriptions in `tools/widget_descriptions.json`.

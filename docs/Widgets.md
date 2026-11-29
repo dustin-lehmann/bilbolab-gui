@@ -1,5 +1,8 @@
 # Widgets
 
+An overview by kind. Every widget with all its options, defaults, callbacks, methods and an animation is in the
+**[Widget reference](Widget-Reference.md)**.
+
 Every widget is imported from `bilbolab_gui.widgets`. The showcase has a page per kind where each can be tried:
 
 ```bash

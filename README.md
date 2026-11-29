@@ -185,6 +185,7 @@ The [wiki](https://github.com/dustin-lehmann/bilbolab-gui/wiki) has a page per t
 
 - [Getting started](docs/Getting-Started.md)
 - [Widgets](docs/Widgets.md)
+- [Widget reference](docs/Widget-Reference.md): every widget with all options, defaults, callbacks and an animation
 - [Layout](docs/Layout.md)
 - [Callbacks, events and bindings](docs/Callbacks-and-Bindings.md)
 - [Terminal and commands](docs/Terminal-and-Commands.md)
