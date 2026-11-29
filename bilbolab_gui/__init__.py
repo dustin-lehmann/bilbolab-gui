@@ -20,6 +20,7 @@ Modules
     bilbolab_gui.widgets   every widget
     bilbolab_gui.layout    Grid, Stack, Tabs, Collapsible
     bilbolab_gui.cli       CLI, CommandSet, Command, CommandArgument
+    bilbolab_gui.events    Event, wait_for_events, AND, OR: wait for what happens in the GUI, and events of your own
     bilbolab_gui.map       the 2D map and its objects
     bilbolab_gui.plots     realtime plot and line plot
     bilbolab_gui.scene3d   the 3D scene (BabylonJS) and its objects

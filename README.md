@@ -72,7 +72,7 @@ Optional extras: `pip install "bilbolab-gui[plots]"` for matplotlib figures in t
 | **Widgets** | buttons (plain, multi-state, confirm), sliders, rotary dial, select, checkbox, text and number input, joystick, digital numbers with units and trends, status lists, indicators, battery, progress, clock, images, tables with editable cells, parameter table from a dataclass, log viewer, timeline, state machine |
 | **Layout** | a grid on every page, and `Grid`, `Stack`, `Tabs`, `Collapsible` nodes that nest in each other |
 | **Plots, map, 3D** | scrolling realtime plot, line plot, a 2D map with agents and shapes that reports clicks, a 3D scene (BabylonJS) |
-| **Python connection** | callbacks for events, `widget.bind(obj, 'attribute')` to keep a widget and a value in sync |
+| **Python connection** | callbacks for each event, events a program can wait for and combine (`button.events.click.wait()`), and `widget.bind(obj, 'attribute')` to keep a widget and a value in sync |
 | **Terminal** | a command line in the page for your own commands, with nested command sets, help and a command browser |
 | **Phone and tablet** | a second page for touch: folders of pages, portrait layout, and the same commands as a list to tap |
 | **Looks** | dark, light, and the original hand-written look; `?theme=modern`, `light` or `legacy` |
@@ -118,6 +118,17 @@ gain_slider.bind(controller.settings, 'gain')                         # both dir
 speed_number.bind(robot, 'speed', direction='to_widget', rate=10)     # show only, checked 10 times a second
 ```
 
+**Events.** Every callback is also an event that a program can wait for, so a procedure reads from top to
+bottom:
+
+```python
+from bilbolab_gui.events import wait_for_events, OR, TIMEOUT
+
+start.events.click.wait()                                                    # until Start is pressed
+value, _ = speed.events.value_changed.wait(predicate=lambda flags, data: data >= 80, timeout=20)
+_, match = wait_for_events(OR(confirm.events.click, abort.events.click))     # whichever comes first
+```
+
 **A settings table from a dataclass.**
 
 ```python
@@ -161,6 +172,7 @@ Run any of them from the root of the repository with `python -m examples.<folder
 | `plots.realtime_plots_example`, `map.map_example` | plots and the map |
 | `babylon.babylon_example`, `babylon.robot_arm_example` | 3D scenes |
 | `cli.cli_example` | the terminal and command sets |
+| `events.events_example` | a procedure that waits for the person at each step |
 | `popups_and_notifications.popups_example` | popups and callouts |
 | `advanced.maze_robot_example` | a robot exploring a maze, drawn live on a map |
 
@@ -172,7 +184,7 @@ The [wiki](https://github.com/dustin-lehmann/bilbolab-gui/wiki) has a page per t
 - [Getting started](docs/Getting-Started.md)
 - [Widgets](docs/Widgets.md)
 - [Layout](docs/Layout.md)
-- [Callbacks and bindings](docs/Callbacks-and-Bindings.md)
+- [Callbacks, events and bindings](docs/Callbacks-and-Bindings.md)
 - [Terminal and commands](docs/Terminal-and-Commands.md)
 - [Phone and tablet app](docs/Phone-and-Tablet-App.md)
 - [Plots, map and 3D](docs/Plots-Map-and-3D.md)

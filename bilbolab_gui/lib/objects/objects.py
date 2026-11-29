@@ -355,6 +355,25 @@ class Widget(GUI_Object):
         self.config['dim'] = dim
 
     # ------------------------------------------------------------------------------------------------------------------
+    @property
+    def events(self):
+        """
+        The callbacks of this widget as events, to wait for, combine and filter (see widget_events.py):
+
+            button.events.click.wait(timeout=30)
+        """
+        if getattr(self, '_events', None) is None:
+            from bilbolab_gui.lib.objects.widget_events import WidgetEvents
+            self._events = WidgetEvents(self, own=getattr(self, '_own_events', None))
+        return self._events
+
+    @events.setter
+    def events(self, own):
+        # a widget class may define events of its own (self.events = MyEvents()); they are kept and come first
+        self._own_events = own
+        self._events = None
+
+    # ------------------------------------------------------------------------------------------------------------------
     def bind(self, target, name: str | None = None, *, direction: str = 'both', rate: float = 10,
              to_widget=None, to_target=None) -> Binding:
         """

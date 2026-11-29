@@ -114,4 +114,18 @@ rf = Folder('robot', name='Robot 1', color=[0.2, 0.35, 0.55]); app.addFolder(rf,
 rf.add(Button(widget_id='start', text='Start'), row=1, column=1, width=2, height=1)
 rf.add(SliderWidget(widget_id='speed', title='Speed', min_value=0, max_value=100, value=40), row=2, column=1, width=4, height=1)
 dp = FolderPage('drive', name='Drive', rows=2, columns=6); rf.addPage(dp); app.setCLI(cli)
+
+# events
+import threading
+from bilbolab_gui.events import Event, EventFlag, wait_for_events, on_events, AND, OR, TIMEOUT, pred_flag_equals
+ev_a, ev_b = Button(widget_id='ev_a', text='a'), Button(widget_id='ev_b', text='b')
+threading.Timer(0.2, lambda: ev_b.callbacks.click.call()).start()
+data, match = wait_for_events(OR(ev_a.events.click, ev_b.events.click), timeout=3)
+assert data is not TIMEOUT and match.caused_by(ev_b.events.click) and not match.caused_by(ev_a.events.click)
+assert ev_a.events.click.wait(timeout=0.2)[0] is TIMEOUT
+threading.Timer(0.2, lambda: speed.callbacks.value_changed.call(90.0)).start()
+assert speed.events.value_changed.wait(predicate=lambda flags, data: data >= 80, timeout=3)[0] == 90.0
+lap = Event(id='lap', flags=EventFlag('robot', str))
+threading.Timer(0.2, lambda: lap.set(data={'time': 12.4}, flags={'robot': 'bilbo1'})).start()
+assert lap.wait(predicate=pred_flag_equals('robot', 'bilbo1'), timeout=3)[0] == {'time': 12.4}
 print('smoke test passed')
