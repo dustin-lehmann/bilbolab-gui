@@ -16,6 +16,10 @@ Robot category
 Widgets category
   One page per kind of widget: Buttons, Inputs, Displays, Plots, Tables, Layout, Feedback, Media.
 
+Phone and tablet
+  http://<address>:8400/app shows the same robot in the touch version: state, mission buttons, a joystick, and
+  the terminal's commands as a list to tap.
+
 Terminal
   Command sets for the same things (`mission goto -x 1 -y 0.5`, `world shuffle`, `robot set -n max_speed -v 1.2`).
   The folder button in the terminal lists them all.
@@ -23,6 +27,7 @@ Terminal
 Files
   world.py          the simulation: robot, obstacles, planner, mission. No GUI code.
   robot_pages.py    the three Robot pages
+  phone_app.py      the same robot on a phone or tablet
   widget_pages.py   the Widgets category
 
 Run from the root of the repository:
@@ -36,6 +41,7 @@ import functools
 import time
 
 from bilbolab_gui.utils.network.network import getHostIP
+from examples.showcase.phone_app import PhoneApp
 from examples.showcase.robot_pages import RobotPages
 from examples.showcase.widget_pages import WidgetPages
 from examples.showcase.world import World
@@ -209,18 +215,23 @@ def build_cli(app: GUI, world: World, robot_pages: RobotPages) -> CLI:
 
 
 def main():
-    app = GUI(id='gui', host=getHostIP(), run_js=True)
+    host = getHostIP()
+    app = GUI(id='gui', host=host, run_js=True)
     world = World()
     robot_pages = RobotPages(app, world)
     widgets = WidgetPages(app)
-    app.cli_terminal.setCLI(build_cli(app, world, robot_pages))
+    cli = build_cli(app, world, robot_pages)
+    app.cli_terminal.setCLI(cli)
+    phone = PhoneApp(host, world, robot_pages, cli)   # the same robot on a phone or tablet: /app
 
     robot_pages.babylon.start()
     app.start()
+    phone.start()
     robot_pages.start()
     widgets.start()
     app.print('Double-click the map to send the robot somewhere. The folder button lists all commands.',
               color=[0.6, 0.85, 0.65])
+    print(f'Phone or tablet: http://{host}:8400/app')
 
     count = 0
     next_step = time.time()

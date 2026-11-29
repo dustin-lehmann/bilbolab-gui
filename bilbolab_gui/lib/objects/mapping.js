@@ -102,3 +102,9 @@ export function registerWidget(type, widget_class) {
     }
     OBJECT_MAPPING[type] = widget_class;
 }
+
+// The widget classes by type name, for debugging in the browser console and for tools/widget_docs.py,
+// which reads the frontend defaults of every widget from here.
+if (typeof window !== 'undefined') {
+    window.__BILBOLAB_GUI_WIDGETS__ = OBJECT_MAPPING;
+}
