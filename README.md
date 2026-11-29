@@ -8,7 +8,7 @@
   A web GUI for robots, experiments and lab setups, written and driven entirely from Python.
 </p>
 
-![The showcase: a map with a planned path, the robot following it](docs/images/showcase-mission.jpg)
+![The showcase: a robot plans and drives a path on a map, the same world in 3D, live plots and widgets](docs/images/demo.gif)
 
 You describe pages in Python: widgets on a grid, callbacks for what the person does, values you set from your
 own loop. The package serves the page, keeps the browser in sync over a websocket, and works on a desktop,
@@ -76,6 +76,8 @@ Optional extras: `pip install "bilbolab-gui[plots]"` for matplotlib figures in t
 | **Terminal** | a command line in the page for your own commands, with nested command sets, help and a command browser |
 | **Phone and tablet** | a second page for touch: folders of pages, portrait layout, and the same commands as a list to tap |
 | **Looks** | dark, light, and the original hand-written look; `?theme=modern`, `light` or `legacy` |
+
+![A map with a planned path, the robot following it](docs/images/showcase-mission.jpg)
 
 ![3D scene with a joystick](docs/images/showcase-drive.jpg)
 
