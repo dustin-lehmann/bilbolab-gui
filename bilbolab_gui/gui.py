@@ -1066,7 +1066,14 @@ class GUI:
                  run_js: bool = False,
                  options=None,
                  task: bool = True,
-                 Ts: float = 0.05):
+                 Ts: float = 0.05,
+                 frontend: str | None = None,
+                 frontend_extensions: list | None = None):
+        """
+        :param frontend: folder of a front end built with your own widgets (python -m bilbolab_gui.frontend build)
+        :param frontend_extensions: JavaScript entry files of your own widgets: runs the Vite development server
+                                    with them (needs Node.js). See the wiki page "Your own widgets".
+        """
 
         self.id = self._prepareID(id)
 
@@ -1080,6 +1087,8 @@ class GUI:
 
         self.run_js = run_js
         self.Ts = Ts
+        self.frontend = frontend
+        self.frontend_extensions = list(frontend_extensions or [])
 
         self.update_message = GUI_UpdateMessage()
 
@@ -1211,7 +1220,8 @@ class GUI:
             'WS_PORT': str(self.server.port),
             'WS_PORT_APP': str(WS_PORT_MOBILE),
             'WS_HOST': self.server.host,
-        }, print_link=False, )
+        }, print_link=False, frontend=self.frontend, extensions=self.frontend_extensions,
+            logo=self.settings.logo_path or None)
 
         self.logger.important(f"Access GUI at http://{self.server.host}:{self.js_app_port}/gui")
 

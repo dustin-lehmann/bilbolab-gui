@@ -10,6 +10,9 @@ import {Websocket} from "./lib/websocket.js";
 import {Callbacks, getColor, isObject, splitPath, writeToLocalStorage, getFromLocalStorage} from "./lib/helpers.js";
 import {WidgetGroup} from "./lib/objects/group.js";
 import {AppCommandSheet} from "./lib/app_commands.js";
+import {customLogo, logoUrl} from "./lib/branding.js";
+// your own widgets and 3D objects, if the front end was started or built with any (see vite.config.js)
+import 'virtual:bilbolab-gui-extensions';
 
 const DEFAULT_APP_WEBSOCKET_PORT = 8595
 const SPLASH_TIME = 250; // Time in milliseconds for the splash screen to be displayed
@@ -898,14 +901,16 @@ export class App {
         // logo.className = 'app-headbar_logo';
 
         const logo_container = document.createElement('a')
-        logo_container.href = 'https://github.com/dustin-lehmann/bilbolab-gui'
         logo_container.className = 'app-headbar_logo_container'
-        logo_container.target = '_blank' // Opens in a new tab
-        logo_container.rel = 'noopener noreferrer' // Security best practice
+        if (!customLogo()) {     // BILBOLab's logo links to the project; your own logo links nowhere
+            logo_container.href = 'https://github.com/dustin-lehmann/bilbolab-gui'
+            logo_container.target = '_blank' // Opens in a new tab
+            logo_container.rel = 'noopener noreferrer' // Security best practice
+        }
         headbar_grid.appendChild(logo_container);
 
         const logo = document.createElement('img');
-        logo.src = new URL('./lib/symbols/bilbolab_logo.png', import.meta.url).href
+        logo.src = logoUrl()
         logo.alt = 'Logo'
         logo.className = 'bilbolab_logo'
 

@@ -10,6 +10,9 @@ There are three looks, for the desktop page and the app alike:
 
 The choice is remembered in the browser. The app also offers it in its settings sheet.
 
+Your project's logo can replace BILBOLab's: `options={'logo_path': 'logo.svg'}`, see
+[Your own widgets](Your-Own-Widgets.md#your-own-logo).
+
 Screenshots of the classic look are in [`legacy-look/`](legacy-look/README.md).
 
 ## Colours of your widgets

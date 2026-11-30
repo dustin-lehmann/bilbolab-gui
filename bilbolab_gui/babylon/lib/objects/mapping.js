@@ -35,3 +35,13 @@ export let BABYLON_OBJECT_MAPPINGS = {
     'ring_gate': BabylonRingGate,
     'path3d': BabylonPath3D,
 }
+/**
+ * Register a 3D object class for a type name, so projects can add their own objects without editing the table
+ * above. The type must match the `type` of the Python class (derived from BabylonObject).
+ */
+export function registerBabylonObject(type, object_class) {
+    if (BABYLON_OBJECT_MAPPINGS[type] && BABYLON_OBJECT_MAPPINGS[type] !== object_class) {
+        console.warn(`registerBabylonObject: replacing the class registered for type "${type}"`);
+    }
+    BABYLON_OBJECT_MAPPINGS[type] = object_class;
+}

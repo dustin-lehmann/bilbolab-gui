@@ -670,6 +670,8 @@ class App:
                  run_js_app: bool = False,  # Whether to run the JS app
                  run_update_task: bool = True,  # Whether to run the update task
                  update_task_interval: float = 0.1,  # Interval for the update task in seconds
+                 frontend: str | None = None,  # folder of a front end built with your own widgets
+                 frontend_extensions: list | None = None,  # your own widgets: the Vite development server
                  **kwargs):
 
         self.id = app_id
@@ -678,6 +680,8 @@ class App:
         self.ws_port = WS_PORT_MOBILE
         self.run_js_app = run_js_app
         self.js_port = PORT_JS_APP
+        self.frontend = frontend
+        self.frontend_extensions = list(frontend_extensions or [])
         self.run_update_task = run_update_task
         self.update_task_interval = update_task_interval
 
@@ -745,7 +749,8 @@ class App:
         self.js_process = run_frontend(js_app_path, host=self.server.host, port=self.js_port, env_vars={
             'WS_PORT_APP': str(self.server.port),
             'WS_HOST': self.server.host,
-        }, print_link=False, )
+        }, print_link=False, frontend=self.frontend, extensions=self.frontend_extensions,
+            logo=self.options.get('logo_path') or None)
         self.logger.info(f"JS app running on http://{self.host}:{self.js_port}/app")
 
     # ------------------------------------------------------------------------------------------------------------------

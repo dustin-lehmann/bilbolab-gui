@@ -167,6 +167,7 @@ Run any of them from the root of the repository with `python -m examples.<folder
 | Example | What it shows |
 |---|---|
 | `getting_started.hello` | button, slider, number: the code above |
+| `custom_widget.custom_widget_example` | a widget and a 3D object of your own, and your own logo |
 | `getting_started.structure_example` | categories and sub-categories, a page with its own grid, the bottom areas, the emergency button |
 | `showcase.showcase_example` | the headline demo: a simulated robot with path planning on a map, joystick driving in 3D, a tuning page, and one page per kind of widget |
 | `app.app_example` | the phone and tablet app, with commands to tap |
@@ -187,6 +188,7 @@ The [wiki](https://github.com/dustin-lehmann/bilbolab-gui/wiki) has a page per t
 - [Getting started](docs/Getting-Started.md)
 - [Pages and categories](docs/Pages-and-Categories.md): the parts of the GUI, page grids, bottom areas, the emergency button
 - [Widgets](docs/Widgets.md)
+- [Your own widgets](docs/Your-Own-Widgets.md): widgets and 3D objects of your own, your logo, building the front end
 - [Widget reference](docs/Widget-Reference.md): every widget with all options, defaults, callbacks and an animation
 - [Layout](docs/Layout.md)
 - [Callbacks, events and bindings](docs/Callbacks-and-Bindings.md)

@@ -16,9 +16,11 @@ The connection settings (websocket host and ports) reach the page as ``runtime-c
 """
 from __future__ import annotations
 
+import base64
 import functools
 import http.server
 import json
+import mimetypes
 import os
 import threading
 
@@ -91,19 +93,55 @@ def frontend_mode(project_path: str) -> str:
         f"for the development server (node_modules/). Run 'npm install' and 'npm run build' in that folder.")
 
 
+def logo_data_uri(path: str | None) -> str | None:
+    """The image file as a data: URI, so the page can show it in both modes without serving the file."""
+    if not path:
+        return None
+    if path.startswith(('data:', 'http://', 'https://')):
+        return path
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"Logo not found: {path}")
+    kind = mimetypes.guess_type(path)[0] or 'image/png'
+    with open(path, 'rb') as f:
+        return f'data:{kind};base64,' + base64.b64encode(f.read()).decode()
+
+
 def run_frontend(project_path: str, host: str = 'localhost', port: int = 8400, env_vars: dict | None = None,
-                 print_link: bool = False):
+                 print_link: bool = False, frontend: str | None = None, extensions=None, logo: str | None = None):
     """
     Serve the front end and return something with ``terminate()``.
 
     :param env_vars: the connection settings, e.g. ``{'WS_HOST': ..., 'WS_PORT': ..., 'WS_PORT_APP': ...}``
+    :param frontend: folder of a front end built with ``python -m bilbolab_gui.frontend build`` (served as it is)
+    :param extensions: your own JavaScript entry files: runs the Vite development server with them
+    :param logo: image file shown instead of BILBOLab's logo
     """
     env_vars = dict(env_vars or {})
+    logo = logo_data_uri(logo)
+    if logo:
+        env_vars['LOGO'] = logo
+
+    if frontend:
+        directory = os.path.abspath(frontend)
+        if not os.path.isfile(os.path.join(directory, 'gui.html')):
+            raise FileNotFoundError(f"{directory} is not a built front end (no gui.html). Build one with "
+                                    f"'python -m bilbolab_gui.frontend build ... --out {frontend}'.")
+        return _static(directory, host, port, env_vars, print_link)
+
+    if extensions:
+        from bilbolab_gui import frontend as frontend_build
+        project = frontend_build.project_folder()
+        return run_vite_app(project, host=host, port=port, env_vars=env_vars, print_link=print_link,
+                            extra_env=frontend_build.vite_environment(extensions))
+
     if frontend_mode(project_path) == 'dev':
         return run_vite_app(project_path, host=host, port=port, env_vars=env_vars, print_link=print_link)
+    return _static(os.path.join(project_path, 'dist'), host, port, env_vars, print_link)
 
-    config = {key.lower(): value for key, value in env_vars.items()}  # ws_host, ws_port, ws_port_app
-    frontend = StaticFrontend(os.path.join(project_path, 'dist'), host, port, config)
+
+def _static(directory: str, host: str, port: int, env_vars: dict, print_link: bool):
+    config = {key.lower(): value for key, value in env_vars.items()}  # ws_host, ws_port, ws_port_app, logo
+    served = StaticFrontend(directory, host, port, config)
     if print_link:
         print(f"Front end at http://{host}:{port}/")
-    return frontend
+    return served

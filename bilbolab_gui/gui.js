@@ -24,6 +24,9 @@ import {
     writeToLocalStorage
 } from './lib/helpers.js';
 import {Websocket} from './lib/websocket.js';
+import {customLogo, logoUrl} from './lib/branding.js';
+// your own widgets and 3D objects, if the front end was started or built with any (see vite.config.js)
+import 'virtual:bilbolab-gui-extensions';
 
 const GUI_WS_DEFAULT_PORT = 8100;
 
@@ -718,13 +721,15 @@ export class GUI {
     addLogo() {
 
         const logoLink = document.createElement('a')
-        logoLink.href = 'https://github.com/dustin-lehmann/bilbolab-gui'
         logoLink.className = 'logo_link'
-        logoLink.target = '_blank' // Opens in a new tab
-        logoLink.rel = 'noopener noreferrer' // Security best practice
+        if (!customLogo()) {     // BILBOLab's logo links to the project; your own logo links nowhere
+            logoLink.href = 'https://github.com/dustin-lehmann/bilbolab-gui'
+            logoLink.target = '_blank' // Opens in a new tab
+            logoLink.rel = 'noopener noreferrer' // Security best practice
+        }
 
         const logo = document.createElement('img')
-        logo.src = new URL('./lib/symbols/bilbolab_logo.png', import.meta.url).href
+        logo.src = logoUrl()
         logo.alt = 'Logo'
         logo.className = 'bilbolab_logo'
 
@@ -1576,7 +1581,7 @@ export class GUI {
         overlay.classList.add('custom-overlay');
         overlay.innerHTML = `
             <div class="overlay-content disconnected">
-      <img src="bilbolab_logo.png" alt="Logo" class="disconnected-logo">
+      <img src="${logoUrl()}" alt="Logo" class="disconnected-logo">
       <p>This GUI instance has been disconnected.</p>
         <p>You can close this window now.</p>
     </div>`;

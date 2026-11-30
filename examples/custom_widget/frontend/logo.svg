@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="80" viewBox="0 0 320 80">
+  <g fill="none" stroke="#f5b041" stroke-width="6" stroke-linecap="round">
+    <path d="M 14 62 A 26 26 0 0 1 66 62"/>
+    <path d="M 40 62 L 56 42" stroke="#e8e8ea"/>
+  </g>
+  <circle cx="40" cy="62" r="5" fill="#e8e8ea"/>
+  <text x="84" y="55" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="700" fill="#e8e8ea"
+        letter-spacing="1">My Lab</text>
+</svg>

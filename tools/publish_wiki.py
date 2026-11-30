@@ -21,7 +21,7 @@ DOCS = os.path.join(ROOT, 'docs')
 REPO = 'https://github.com/dustin-lehmann/bilbolab-gui'
 RAW = 'https://raw.githubusercontent.com/dustin-lehmann/bilbolab-gui/main/docs/'
 
-PAGES = [('Getting-Started', 'Getting started'), ('Pages-and-Categories', 'Pages and categories'), ('Widgets', 'Widgets'), ('Widget-Reference', 'Widget reference'),
+PAGES = [('Getting-Started', 'Getting started'), ('Pages-and-Categories', 'Pages and categories'), ('Widgets', 'Widgets'), ('Widget-Reference', 'Widget reference'), ('Your-Own-Widgets', 'Your own widgets'),
          ('Layout', 'Layout'), ('Callbacks-and-Bindings', 'Callbacks, events and bindings'),
          ('Terminal-and-Commands', 'Terminal and commands'), ('Phone-and-Tablet-App', 'Phone and tablet app'),
          ('Plots-Map-and-3D', 'Plots, map and 3D'), ('Looks', 'Looks'), ('Development', 'Working on the framework')]

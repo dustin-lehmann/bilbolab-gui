@@ -60,6 +60,23 @@ python tools/record_widgets.py [Widget ...]  # records the animations (headless 
 python tools/publish_wiki.py <wiki clone>    # copies docs/ into a clone of the wiki
 ```
 
+## Widgets from outside the package
+
+Projects add widgets and 3D objects without changing the package (see [Your own widgets](Your-Own-Widgets.md)).
+How it works:
+
+- `vite.config.js` reads `BILBOLAB_GUI_EXTENSIONS`, a JSON list of entry files. The pages (`gui.js`, `app.js`,
+  `babylon-popup.js`) import `virtual:bilbolab-gui-extensions`, which the config turns into an import of each
+  of them; without extensions it is empty, so the shipped `dist` contains none.
+- `'bilbolab-gui'` is an alias for `lib/api.js`, the public JavaScript API. Keep its names stable.
+- Bare imports in files outside the package folder are resolved as if made from inside it, so extensions get
+  the same copies of the libraries.
+- `bilbolab_gui/frontend.py` builds (`python -m bilbolab_gui.frontend build`) and prepares the project for the
+  development server; `utils/js/frontend.py` serves a built folder (`GUI(frontend=...)`) or runs Vite with the
+  extensions (`GUI(frontend_extensions=...)`).
+- The logo reaches the page as a data URI in `runtime-config.js` (built) or `VITE_LOGO` (Vite);
+  `lib/branding.js` reads it.
+
 ## Adding a widget
 
 1. A Python class in `lib/objects/python/`, derived from `Widget`, with a config dataclass and a `type`.

@@ -169,10 +169,12 @@ gui = GUI(id='lab', host=getHostIP(), run_js=True, options={'enable_emergency_st
 
 ## Options of the GUI
 
-All of them go into `GUI(..., options={...})`.
+All of them go into `GUI(..., options={...})`. Two more arguments of `GUI` choose the front end itself:
+`frontend` and `frontend_extensions`, for [widgets of your own](Your-Own-Widgets.md).
 
 | Option | Default | Meaning |
 |---|---|---|
+| `logo_path` | `''` | an image file (PNG, JPG, SVG) shown instead of BILBOLab's logo, see [Your own widgets](Your-Own-Widgets.md#your-own-logo) |
 | `rows`, `columns` | `18`, `50` | grid of the pages that do not set their own `grid_size` |
 | `enable_emergency_stop` | `True` | show the emergency button |
 | `enable_terminal` | `True` | show the terminal |

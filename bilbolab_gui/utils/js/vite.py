@@ -5,7 +5,7 @@ from bilbolab_gui.utils.exit import register_exit_callback
 
 
 def run_vite_app(path_to_vite_project: str, host: str = "localhost", port: int = 3000, env_vars: dict[str, str] = None,
-                 print_link=True):
+                 print_link=True, extra_env: dict[str, str] | None = None):
     """
     Runs a Vite app from a specified directory, with custom host, port, and environment variables.
 
@@ -14,6 +14,7 @@ def run_vite_app(path_to_vite_project: str, host: str = "localhost", port: int =
     :param port: Port number to run the Vite app on
     :param env_vars: Dictionary of additional environment variables (e.g., {"VITE_WS_PORT": "8765"})
     :param print_link: Print the link to the Vite app on stdout (default: True)
+    :param extra_env: environment variables passed as they are (for vite.config.js), without the VITE_ prefix
 
     """
     if not os.path.isdir(path_to_vite_project):
@@ -28,6 +29,7 @@ def run_vite_app(path_to_vite_project: str, host: str = "localhost", port: int =
         for key, value in env_vars.items():
             # Vite requires env vars to be prefixed with VITE_
             env[f"VITE_{key}"] = str(value)
+    env.update(extra_env or {})
 
     # Run npm run dev with port and host override
     command = ["npm", "run", "dev", "--", "--port", str(port), "--host", host]

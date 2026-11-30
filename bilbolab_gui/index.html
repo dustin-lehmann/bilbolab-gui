@@ -349,7 +349,13 @@
 </head>
 <body>
     <header>
-        <img src="./lib/assets/bilbolab_logo.png" alt="BILBOLab" class="logo"/>
+        <img src="./lib/assets/bilbolab_logo.png" alt="BILBOLab" class="logo" id="logo"/>
+        <script src="./runtime-config.js"></script>
+        <script type="module">
+            // your own logo, if the program set one (GUI option 'logo_path'): from Python, or from Vite in development
+            const logo = (window.__BILBOLAB_GUI__ || {}).logo || import.meta.env.VITE_LOGO;
+            if (logo) document.getElementById('logo').src = logo;
+        </script>
         <span class="subtitle">Select an interface</span>
     </header>
 

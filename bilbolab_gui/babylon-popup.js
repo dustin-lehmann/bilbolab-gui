@@ -1,4 +1,6 @@
 import {BabylonContainer} from "@babylon/babylon.js";
+// your own widgets and 3D objects, if the front end was started or built with any (see vite.config.js)
+import 'virtual:bilbolab-gui-extensions';
 
 window.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);

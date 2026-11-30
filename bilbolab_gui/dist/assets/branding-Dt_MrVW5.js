@@ -1,0 +1,1 @@
+const o=new URL(""+new URL("bilbolab_logo-k8IEES8e.png",import.meta.url).href,import.meta.url).href;function n(){return(window.__BILBOLAB_GUI__||{}).logo||void 0||null}function r(){return n()||o}export{n as c,r as l};

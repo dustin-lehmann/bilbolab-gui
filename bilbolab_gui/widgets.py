@@ -25,9 +25,12 @@ from bilbolab_gui.lib.objects.python.popup import Popup
 from bilbolab_gui.lib.objects.python.log_viewer import LogViewer
 from bilbolab_gui.lib.objects.python.timeline import Timeline
 from bilbolab_gui.lib.objects.python.state_machine import StateMachineWidget
-# groups from before the layout nodes, still supported
+# groups, and the base classes for your own widgets
 from bilbolab_gui.lib.objects.objects import (Widget, Widget_Group, PagedWidgetGroup, GroupPageWidget,
                                               ContextMenuItem, ContextMenuGroup)
+from bilbolab_gui.lib.objects.objects import Widget_Callbacks
+from bilbolab_gui.lib.objects.config import WidgetConfig
+from bilbolab_gui.utils.callbacks import callback_definition, CallbackContainer
 # plots, map and 3D have their own modules as well
 from bilbolab_gui.lib.plot.realtime.rt_plot import RT_Plot_Widget
 from bilbolab_gui.lib.plot.lineplot.lineplot_widget import LinePlotWidget
