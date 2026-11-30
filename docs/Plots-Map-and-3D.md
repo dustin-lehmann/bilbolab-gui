@@ -75,7 +75,7 @@ from bilbolab_gui.scene3d import (BabylonWidget, BabylonVisualization, BabylonCo
 scene_widget = BabylonWidget(widget_id='scene')
 scene = BabylonVisualization(id='babylon', babylon_config={'title': 'Testbed'}, config=BabylonConfig(
     camera=BabylonCamera(name='Default', target=[0, 0, 0], alpha=-1.0, beta=1.0, radius=4.0)))
-scene_widget.set_babylon(scene)
+scene_widget.set_babylon(scene)          # shows the scene in the widget and starts it
 page.add(scene_widget, row=1, column=1, width=36, height=18)
 
 scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=8, tiles_y=6))
@@ -85,11 +85,31 @@ scene.addObject(box)
 robot = BabylonBilbo('robot', text='1', color=[0.0, 0.7, 0.9])
 scene.addObject(robot)
 
-scene.start()            # before gui.start()
 robot.set_state(x=0.4, y=0.1, theta=0.05, psi=0.3)      # in your loop
 scene.callbacks.floor_doubleclick.register(lambda x, y, *a, **kw: go_to(x, y))
 ```
 
 ![3D](images/showcase-drive.jpg)
+
+### Camera, trails and labels
+
+The camera can be moved from Python, for example to follow a robot or to change the view when a phase of
+an experiment begins:
+
+```python
+scene.set_camera(BabylonCamera(target=[0, 0, 0], alpha=-1.1, beta=0.9, radius=2.7))       # at once
+scene.animate_camera(BabylonCamera(target=[0, 0, 0], alpha=-1.57, beta=0.02, radius=2.6),  # top view,
+                     duration=1.5, easing='smoothstep')                                   # flown to
+scene.center_camera_on(robot)          # follow the robot; scene.stop_following() ends that
+scene.add_camera(BabylonCamera(name='Top', target=[0, 0, 0], beta=0.02, radius=2.6))      # a view button
+
+trail = PathDrawing('trail', pathColor=[0.0, 0.7, 0.9, 0.9], pathWidth=0.02)
+scene.addObject(trail)
+trail.setPoints(last_positions)        # [[x, y], ...]: a line on the floor
+
+scene.set_label('phase', 'Phase 2: drive to the goal', x=0.03, y=0.06)   # text over the scene
+```
+
+The animation on the [BabylonWidget](widgets/BabylonWidget.md) page is made with exactly these calls.
 
 `python -m examples.babylon.babylon_example` shows objects, camera presets and markers placed by clicking.

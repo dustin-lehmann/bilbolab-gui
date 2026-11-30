@@ -43,12 +43,14 @@ def studio():
     from bilbolab_gui.plots import RT_Plot_Widget, LinePlotWidget
     from bilbolab_gui.map import MapWidget, Agent, Circle, Rectangle, Point
     from bilbolab_gui.scene3d import BabylonWidget, BabylonVisualization, BabylonCamera, BabylonConfig, \
-        CheckeredFloor, Box, Cylinder, BabylonBilbo
+        CheckeredFloor, Box, Cylinder, BabylonBilbo, PathDrawing
 
     s = {}
 
-    def entry(name, category, size, build, animate=None, actions=()):
-        s[name] = dict(name=name, category=category, size=size, build=build, animate=animate, actions=actions)
+    def entry(name, category, size, build, animate=None, actions=(), seconds=SECONDS, gif_width=520, colors=96,
+              dither='bayer:bayer_scale=4'):
+        s[name] = dict(name=name, category=category, size=size, build=build, animate=animate, actions=actions,
+                       seconds=seconds, gif_width=gif_width, colors=colors, dither=dither)
 
     # --- buttons -----------------------------------------------------------------------------------------------------
     def build_button(page):
@@ -343,19 +345,71 @@ def studio():
         scene.addObject(w._robot)
         w._robot2 = BabylonBilbo('robot2', text='2', color=[0.9, 0.55, 0.1])
         scene.addObject(w._robot2)
+        # fading trails: the last two seconds of each robot's way
+        w._trails = [PathDrawing('trail1', pathColor=[0.0, 0.7, 0.9, 0.9], pathWidth=0.02),
+                     PathDrawing('trail2', pathColor=[0.9, 0.55, 0.1, 0.9], pathWidth=0.02)]
+        for trail in w._trails:
+            scene.addObject(trail)
         w._scene = scene
+        w._done = set()
         scene.start()
         return w
 
-    def animate_scene(w, t):
-        # robot 1 circles the pillar, robot 2 drives the outer lane the other way; both lean into their turns
+    # The robots' lanes: robot 1 circles the pillar, robot 2 drives the outer lane the other way
+    def lane1(t):
         a = t * 1.0
-        w._robot.set_state(x=0.55 * math.cos(a), y=0.4 * math.sin(a), theta=0.12 + 0.05 * math.sin(t * 4),
-                           psi=math.atan2(0.4 * math.cos(a), -0.55 * math.sin(a)))
+        return 0.55 * math.cos(a), 0.4 * math.sin(a), math.atan2(0.4 * math.cos(a), -0.55 * math.sin(a))
+
+    def lane2(t):
         b = -t * 0.7 + 1.0
-        w._robot2.set_state(x=1.1 * math.cos(b), y=0.72 * math.sin(b), theta=0.1 + 0.05 * math.sin(t * 3 + 1),
-                            psi=math.atan2(-0.72 * math.cos(b), 1.1 * math.sin(b)))
-    entry('BabylonWidget', 'Map and 3D', (22, 12), build_scene, animate_scene)
+        return 1.1 * math.cos(b), 0.72 * math.sin(b), math.atan2(-0.72 * math.cos(b), 1.1 * math.sin(b))
+
+    def camera(target=(0, 0, -0.1), alpha=-62, beta=50, radius=2.75):
+        return BabylonCamera(name='tour', target=list(target), alpha=math.radians(alpha), beta=math.radians(beta),
+                             radius=radius, radius_upper_limit=12.0)
+
+    def animate_scene(w, t):
+        x1, y1, psi1 = lane1(t)
+        x2, y2, psi2 = lane2(t)
+        w._robot.set_state(x=x1, y=y1, theta=0.12 + 0.05 * math.sin(t * 4), psi=psi1)
+        w._robot2.set_state(x=x2, y=y2, theta=0.1 + 0.05 * math.sin(t * 3 + 1), psi=psi2)
+        for trail, lane in zip(w._trails, (lane1, lane2)):
+            trail.setPoints([lane(t - k * 0.05)[:2] for k in range(40, -1, -1)])
+
+        # A camera tour, each step once: orbit, fly in and follow robot 1, top view, back to the start
+        scene = w._scene
+
+        def step(name, at, action):
+            if t >= at and name not in w._done:
+                w._done.add(name)
+                action()
+
+        def orbit():
+            scene.set_camera(camera())
+            scene.animate_camera(camera(alpha=-25), duration=2.8, easing='smoothstep')
+            scene.set_label('mode', 'Overview', x=0.03, y=0.06, font_size=13)
+
+        def fly_in():
+            x, y, _ = lane2(t + 1.2)       # where robot 2 will be when the flight ends
+            scene.animate_camera(camera(target=(x, y, 0.1), alpha=-75, beta=40, radius=1.15), duration=1.2)
+            scene.set_label('mode', 'Following robot 2', x=0.03, y=0.06, font_size=13)
+
+        def top_view():
+            scene.stop_following()
+            scene.animate_camera(camera(target=(0, 0, 0), alpha=-90, beta=1, radius=2.6), duration=1.5)
+            scene.set_label('mode', 'Top view', x=0.03, y=0.06, font_size=13)
+
+        def back():
+            scene.animate_camera(camera(), duration=1.5)
+            scene.set_label('mode', 'Overview', x=0.03, y=0.06, font_size=13)
+
+        step('orbit', 0.0, orbit)
+        step('fly_in', 3.0, fly_in)
+        step('follow', 4.2, lambda: scene.center_camera_on(w._robot2))
+        step('top', 6.8, top_view)
+        step('back', 9.2, back)
+    entry('BabylonWidget', 'Map and 3D', (22, 12), build_scene, animate_scene, seconds=11.0,
+          gif_width=440, colors=64, dither='none')
 
     # --- layout ------------------------------------------------------------------------------------------------------
     def build_grid(page):
@@ -424,11 +478,11 @@ def studio():
 
 
 # === RECORDING ========================================================================================================
-def ffmpeg_gif(frames_dir: str, out: str, width: int):
+def ffmpeg_gif(frames_dir: str, out: str, width: int, colors: int = 96, dither: str = 'bayer:bayer_scale=4'):
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i',
                     os.path.join(frames_dir, 'f%04d.png'), '-vf',
-                    f'scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];'
-                    f'[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle', '-loop', '0', out], check=True)
+                    f'scale={width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors={colors}:stats_mode=diff[p];'
+                    f'[b][p]paletteuse=dither={dither}:diff_mode=rectangle', '-loop', '0', out], check=True)
 
 
 def record(names=None):
@@ -518,7 +572,7 @@ def record(names=None):
             gens = []
             start = time.time()
             n = 0
-            while time.time() - start < SECONDS:
+            while time.time() - start < item['seconds']:
                 t = time.time() - start
                 for action in list(plan):
                     at = action[-1] if action[0] in ('click', 'click_text', 'type_field') else \
@@ -541,7 +595,7 @@ def record(names=None):
                 time.sleep(max(0.0, start + n / FPS - time.time()))
             active['name'] = None
             out = os.path.join(OUT, f'{name}.gif')
-            ffmpeg_gif(frames, out, min(520, int(clip[2])))
+            ffmpeg_gif(frames, out, min(item['gif_width'], int(clip[2])), item['colors'], item['dither'])
             shutil.rmtree(frames, ignore_errors=True)
             print(f'{name:24} {n} frames  {os.path.getsize(out) / 1e3:.0f} kB')
     finally:

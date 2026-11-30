@@ -10,17 +10,32 @@ Import: `from bilbolab_gui.scene3d import BabylonWidget`
 ## Example
 
 ```python
-from bilbolab_gui.scene3d import BabylonWidget, BabylonVisualization, CheckeredFloor, BabylonBilbo
+from bilbolab_gui.scene3d import (BabylonWidget, BabylonVisualization, BabylonCamera, CheckeredFloor, Box,
+                                  Cylinder, BabylonBilbo, PathDrawing)
 
-scene_widget = BabylonWidget(widget_id='scene')
-scene = BabylonVisualization(id='babylon')
-scene_widget.set_babylon(scene)
+scene = BabylonVisualization(id='arena')
+scene_widget = BabylonWidget(widget_id='scene', babylon=scene)   # also starts the scene
 page.add(scene_widget, row=1, column=1, width=36, height=18)
-scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=8, tiles_y=6))
+
+scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=6, tiles_y=4))   # 3 x 2 m around (0, 0)
+wall = Box('wall_n', color=[0.33, 0.36, 0.42], size={'x': 3.1, 'y': 0.05, 'z': 0.22})
+wall.setPosition(x=0, y=1.0, z=0.11)
+scene.addObject(wall)
+pillar = Cylinder('pillar', color=[0.78, 0.42, 0.25], diameter=0.3, height=0.3)
+pillar.setPosition(x=0, y=0, z=0.15)
+scene.addObject(pillar)
 robot = BabylonBilbo('robot', text='1', color=[0.0, 0.7, 0.9])
 scene.addObject(robot)
-scene.start()                                    # before gui.start()
-robot.set_state(x=0.4, y=0.1, theta=0.05, psi=0.3)
+trail = PathDrawing('trail', pathColor=[0.0, 0.7, 0.9, 0.9], pathWidth=0.02)
+scene.addObject(trail)
+
+robot.set_state(x=0.55, y=0.0, theta=0.1, psi=1.57)   # position, pitch and heading
+trail.setPoints([[0.55, -0.3], [0.55, 0.0]])             # a line on the floor
+
+# The camera, from Python
+scene.animate_camera(BabylonCamera(target=[0, 0, 0], alpha=-1.1, beta=0.9, radius=2.7), duration=2.0)
+scene.center_camera_on(robot)                            # follow it; scene.stop_following() ends that
+scene.set_label('mode', 'Following robot 1', x=0.03, y=0.06)   # text over the scene
 ```
 
 ## Arguments
