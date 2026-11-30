@@ -321,7 +321,7 @@ def studio():
         w = BabylonWidget(widget_id='w')
         scene = BabylonVisualization(id='doc_babylon', babylon_config={'title': ''}, config=BabylonConfig(
             camera=BabylonCamera(name='Default', target=[0, 0, 0], alpha=math.radians(-60), beta=math.radians(55),
-                                 radius=3.6, radius_upper_limit=12.0)))
+                                 radius=2.4, radius_upper_limit=12.0)))
         w.set_babylon(scene)
         scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=8, tiles_y=6, color1=[0.42, 0.42, 0.42],
                                        color2=[0.52, 0.52, 0.52]))
@@ -333,6 +333,8 @@ def studio():
         scene.addObject(pillar)
         w._robot = BabylonBilbo('robot', text='1', color=[0.0, 0.7, 0.9])
         scene.addObject(w._robot)
+        w._robot2 = BabylonBilbo('robot2', text='2', color=[0.9, 0.55, 0.1])
+        scene.addObject(w._robot2)
         w._scene = scene
         scene.start()
         return w
@@ -340,6 +342,11 @@ def studio():
     def animate_scene(w, t):
         a = t * 0.8
         w._robot.set_state(x=1.2 * math.cos(a), y=0.9 * math.sin(a), theta=0.15 * math.sin(t * 3), psi=a + math.pi / 2)
+        # the second one drives a figure eight and leans into its turns
+        b = t * 0.9
+        x, y = 0.9 * math.sin(b), 0.45 * math.sin(2 * b)
+        dx, dy = 0.9 * math.cos(b), 0.9 * math.cos(2 * b)
+        w._robot2.set_state(x=x, y=y, theta=-0.2 * math.cos(2 * b), psi=math.atan2(dy, dx))
     entry('BabylonWidget', 'Map and 3D', (22, 12), build_scene, animate_scene)
 
     # --- layout ------------------------------------------------------------------------------------------------------

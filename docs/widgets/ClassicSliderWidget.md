@@ -50,21 +50,12 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 | `text_color` | `'#fff'` | Color of the title and value text. |
 | `ticks` | `[]` | List of values drawn as tick marks on the track. Python rounds and clamps them into the range. |
 | `title` | `''` (browser) | Title text (default: the widget id), inserted as HTML. |
-| `title_position` | `'top'` (browser) | Where the title sits: the CSS styles 'top' and 'left' (JS default 'top'). Set as data-title-position. |
+| `titleFontSize` | — | Font size of the title in px. None: the theme's size. |
+| `title_position` | `'top'` | Where the title sits: the CSS styles 'top' and 'left' (JS default 'top'). Set as data-title-position. |
 | `value` | `0` (browser) | Set internally. The current value, sent from Python's value property. |
+| `valueFontSize` | — | Font size of the value in px. None: the theme's size. |
 | `valuePosition` | `'center'` | Where the value label sits relative to the track: the CSS styles 'center' (default) and 'right'. |
 | `visible` | `True` | false hides the slider (default true). |
-
-<details><summary>Accepted, but without an effect in the current code</summary>
-
-| Option | Default | Note |
-|---|---|---|
-| `automaticResetValue` | — | No effect found in the code (Python-only name; the JS reads automaticReset). |
-| `titleFontSize` | `10` (browser) | No effect found in the code (declared with JS default 10, but nothing reads it). |
-| `titlePosition` | `'top'` | No effect found in the code (Python-only name, default 'top'; the JS reads title_position). |
-| `valueFontSize` | `12` (browser) | No effect found in the code (declared with JS default 12, but nothing reads it). |
-
-</details>
 
 ## Callbacks and events
 
@@ -72,7 +63,8 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `click` | Never. No code calls it. | None (never called). |
+| `click` | When the track is tapped without dragging (the value jumps there as well). | One positional argument: the value. |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 | `value_changed` | Whenever value is set: by slider_change events from the browser (on release, while dragging with continuousUpdates, and for automaticReset) or from Python, including the constructor. | One positional argument: the new value, rounded and clamped. |
 
 ## Methods and properties
@@ -84,8 +76,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- Use title_position, not titlePosition. Python's declared titlePosition is ignored by the browser.
-- Any re-render (an updateConfig from Python, or the reset after release when automaticReset is set) rebuilds the track element without its pointerdown listener, so the slider can no longer be dragged until the page reloads.
+- titlePosition and automaticResetValue are accepted as other spellings of title_position and automaticReset.
 - value_changed also fires when Python sets value itself.
 
 ---

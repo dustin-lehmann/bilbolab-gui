@@ -75,7 +75,7 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 
 | Option | Default | Meaning |
 |---|---|---|
-| `limits` | `{"x": [-2, 2], "y": [-1.5, 1.5]}` | Map extent {'x': [xmin, xmax], 'y': [ymin, ymax]}; a partial dict keeps the other axis at its default [0, 3]. |
+| `limits` | — | Map extent {'x': [xmin, xmax], 'y': [ymin, ymax]}; a partial dict keeps the other axis at its default [0, 3]. |
 
 ## Callbacks and events
 
@@ -83,7 +83,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 | `map.events.click` | Left click on the map. | Event data {'x': float, 'y': float} in world coordinates. |
 | `map.events.double_click` | Double click, or double tap on touch screens. | {'x', 'y'} in world coordinates. |
 | `map.events.long_press` | Touch held for 500 ms without moving. | {'x', 'y'} in world coordinates. |
@@ -118,7 +118,6 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 ## Good to know
 
 - Each MapWidget runs its own WebSocket server (from port 8700 upwards) that the browser must reach in addition to the GUI port.
-- MapWidget.getConfiguration() returns an empty dict, so the common Widget options (border, tooltip, disabled, dim, ...) are not sent to the browser for this widget; they are also reported as undeclared MapConfig options.
 - Map clicks are Events on widget.map.events (use .on(callback) or .wait()), not entries in widget.callbacks.
 
 ---

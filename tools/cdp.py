@@ -4,6 +4,7 @@ from __future__ import annotations
 import base64
 import json
 import os
+import signal
 import subprocess
 import tempfile
 import time
@@ -22,7 +23,7 @@ class Browser:
             [os.environ.get('CHROME', CHROME), '--headless=new', f'--remote-debugging-port={port}',
              f'--window-size={width},{height}', '--hide-scrollbars', '--force-device-scale-factor=1',
              f'--user-data-dir={self.profile}', '--no-first-run', '--mute-audio', 'about:blank'],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         tabs = None
         for _ in range(100):
             try:
@@ -105,4 +106,9 @@ class Browser:
         try:
             self.ws.close()
         finally:
-            self.process.terminate()
+            # Chrome starts helper processes; end the whole group, so none of them outlives the script
+            try:
+                os.killpg(self.process.pid, signal.SIGTERM)
+                self.process.wait(timeout=5)
+            except Exception:
+                self.process.kill()

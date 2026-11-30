@@ -65,9 +65,9 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 |---|---|---|
 | `click` | On a single left click or a single tap. The browser waits 200 ms (clicks) or 300 ms (taps) to rule out a double click, and a click that ends a long press is ignored. | Keyword arguments button=<Button>, sender=<client>. A function given as the constructor's callback= gets no arguments. |
 | `doubleClick` | On a mouse double click or a double tap within 300 ms. No click is fired in that case. | button=<Button>, sender=<client> (keywords). |
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 | `longClick` | When the left mouse button or a touch is held for 800 ms. | button=<Button>, sender=<client> (keywords). |
-| `rightClick` | Never in practice. The JS handleRightClick() that would send this event is never called, because a right click opens the context menu and tooltip instead. | button=<Button>, sender=<client> (keywords). |
+| `rightClick` | On a right click (the context menu opens as well). | button=<Button>, sender=<client> (keywords). |
 
 ## Methods and properties
 
@@ -77,8 +77,6 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- updateConfig() only changes options that are already in the config. Frontend-only options left at None (icon, image, visible, ...) are not in the config, so updateConfig(icon=...) is silently ignored unless the option was passed to the constructor.
-- Right-click handlers on callbacks.rightClick never fire. Use context-menu items instead.
 - Touch input calls preventDefault on touchstart and touchend, so the browser does not fire a click or scroll from a gesture that starts on the button.
 
 ---

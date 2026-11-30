@@ -1,7 +1,7 @@
 from typing import Any
 
 from bilbolab_gui.utils.callbacks import CallbackContainer, callback_definition
-from bilbolab_gui.lib.objects.objects import Widget
+from bilbolab_gui.lib.objects.objects import Widget, Widget_Callbacks
 from bilbolab_gui.utils.dict_utils import update_dict, ObservableDict
 import dataclasses
 from bilbolab_gui.lib.objects.config import ConfigBase, WidgetConfig
@@ -181,7 +181,7 @@ class ProgressIndicator(Widget):
 
     # ------------------------------------------------------------------------------------------------------------------
     def handleEvent(self, message, sender=None) -> Any:
-        self.logger.warrning(
+        self.logger.warning(
             f"ProgressIndicator {self.id} received message: {message} from {sender}. Should not receive messages.")
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -414,7 +414,8 @@ class NetworkIndicator(Widget):
 
 # === JOYSTICK INDICATOR ===============================================================================================
 @callback_definition
-class JoystickIndicatorCallbacks:
+class JoystickIndicatorCallbacks(Widget_Callbacks):
+    # extends the base callbacks (first_built), like the other widgets with callbacks of their own
     click: CallbackContainer
 
 

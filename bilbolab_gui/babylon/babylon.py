@@ -588,12 +588,21 @@ class BabylonVisualization:
         """
         Start the visualization in a separate thread.
         """
+        if self.running:
+            return
         self.logger.info("Starting Babylon visualization")
 
         self.server.start()
 
         self._thread = threading.Thread(target=self._task, daemon=True)
         self._thread.start()
+
+    # ------------------------------------------------------------------------------------------------------------------
+    @property
+    def running(self) -> bool:
+        """True once start() was called (and close() was not)."""
+        thread = getattr(self, '_thread', None)
+        return thread is not None and thread.is_alive()
 
     # ------------------------------------------------------------------------------------------------------------------
     def close(self):

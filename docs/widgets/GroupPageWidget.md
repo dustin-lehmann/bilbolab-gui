@@ -68,7 +68,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- The frontend does not implement adding/removing groups after it was built (handleAdd/handleRemove only log a warning) and ignores config updates, so add all groups before the widget is shown or reload the page.
+- Groups can be added and removed while the page is open; config changes (bar style, position, visibility) apply at once.
 - Groups must be PagedWidgetGroup (constructor arg hidden=True keeps a group out of the bar; config option icon sets its icon). The tab label is the group's title, else its id.
 - Tabs that do not fit in the bar move into a '... N' overflow menu.
 

@@ -1,13 +1,13 @@
 from bilbolab_gui.utils.callbacks import CallbackContainer, callback_definition
 from bilbolab_gui.utils.events import Event, event_definition
-from bilbolab_gui.lib.objects.objects import Widget
+from bilbolab_gui.lib.objects.objects import Widget, Widget_Callbacks
 import dataclasses
 from typing import Any
 from bilbolab_gui.lib.objects.config import ConfigBase, WidgetConfig
 
 
 @callback_definition
-class CheckboxWidgetCallbacks:
+class CheckboxWidgetCallbacks(Widget_Callbacks):
     changed: CallbackContainer
 
 

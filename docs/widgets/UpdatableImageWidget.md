@@ -33,7 +33,7 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 |---|---|---|
 | `background_color` | `'transparent'` | Background color behind the image; RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string. Default 'transparent'. |
 | `clickable` | `False` | True gives a pointer cursor and press effect and sends a 'click' event to Python on click; Python only logs it (no callback). |
-| `fit` | `'fill'` | CSS object-fit of the image: 'contain' \| 'cover' \| 'fill'. Python default 'fill' (stretches), JS default 'contain'. |
+| `fit` | `'contain'` | CSS object-fit of the image: 'contain' (default, keeps proportions) \| 'cover' \| 'fill' (stretches). |
 | `image` | `''` (browser) | Current image source (data URI); set internally by updateImage()/setFrom*() and included in the payload, not a config keyword. |
 | `title` | — | Text used as the image's alt text and hover tooltip. |
 
@@ -43,7 +43,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 
 ## Methods and properties
 
@@ -59,7 +59,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- The default fit from Python is 'fill', which distorts images whose aspect ratio differs from the cell; pass fit='contain' to keep proportions.
+- The default fit is 'contain', which keeps the image's proportions.
 - Matplotlib rendering is serialized behind a global lock, so many updates per second from several threads will queue.
 - Each update sends the full image as base64; large or frequent images cost bandwidth.
 

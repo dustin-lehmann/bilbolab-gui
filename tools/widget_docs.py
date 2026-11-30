@@ -117,7 +117,9 @@ def build(name: str, category: str, make, describe: dict, frontend: dict, common
             lines.append(f'| `{cell(arg)}` | {cell(text)} |')
         lines.append('')
 
-    names = sorted((set(py) | set(fe) | set(texts)) - common - INTERNAL)
+    # other spellings of an option (config._aliases) are mentioned in the notes, not listed as options of their own
+    aliases = set(getattr(type(getattr(widget, 'config', None)), '_aliases', {}) or {})
+    names = sorted((set(py) | set(fe) | set(texts)) - common - INTERNAL - aliases)
     names = [n for n in names if not n.startswith('_')]
     used, unused = [], []
     for option in names:
@@ -137,7 +139,7 @@ def build(name: str, category: str, make, describe: dict, frontend: dict, common
         lines += ['<details><summary>Accepted, but without an effect in the current code</summary>', '',
                   '| Option | Default | Note |', '|---|---|---|'] + unused + ['', '</details>', '']
 
-    cb_texts = info.get('callbacks', {})
+    cb_texts = {**describe.get('_common', {}).get('callbacks', {}), **info.get('callbacks', {})}
     cb_all = sorted(set(callbacks) | set(cb_texts))
     if cb_all:
         lines += ['## Callbacks and events', '',

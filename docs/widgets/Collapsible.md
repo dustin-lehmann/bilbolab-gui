@@ -45,6 +45,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 | Name | When | Arguments |
 |---|---|---|
 | `first_built` | Inherited from Widget. | As defined by the base Widget. |
+| `toggled` | When the user folds or unfolds the section. | One positional argument: collapsed (bool). |
 
 ## Methods and properties
 
@@ -57,7 +58,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- There is no toggle callback; config.collapsed is updated when the user clicks the header.
+- callbacks.toggled(collapsed) fires when the user folds or unfolds it.
 - When collapsed, the host cell shrinks to the header only in a Stack; in a grid the cell keeps its size and the header sits at the top.
 
 ---

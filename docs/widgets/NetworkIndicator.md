@@ -47,7 +47,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 
 ## Methods and properties
 

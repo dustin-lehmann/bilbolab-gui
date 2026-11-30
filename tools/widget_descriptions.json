@@ -39,7 +39,7 @@
     "arguments": "button=<Button>, sender=<client> (keywords)."
    },
    "rightClick": {
-    "when": "Never in practice. The JS handleRightClick() that would send this event is never called, because a right click opens the context menu and tooltip instead.",
+    "when": "On a right click (the context menu opens as well).",
     "arguments": "button=<Button>, sender=<client> (keywords)."
    }
   },
@@ -47,8 +47,6 @@
    "text (attribute)": "The label given at construction. Changing it does not update the GUI; use updateConfig(text=...) for that."
   },
   "notes": [
-   "updateConfig() only changes options that are already in the config. Frontend-only options left at None (icon, image, visible, ...) are not in the config, so updateConfig(icon=...) is silently ignored unless the option was passed to the constructor.",
-   "Right-click handlers on callbacks.rightClick never fire. Use context-menu items instead.",
    "Touch input calls preventDefault on touchstart and touchend, so the browser does not fire a click or scroll from a gesture that starts on the button."
   ]
  },
@@ -63,13 +61,11 @@
   },
   "options": {
    "color": "Background color. Either a single color (CSS string or RGB(A) list 0-1) or a list with one color per state, picked by state_index modulo the list length.",
-   "fontSize": "No effect found in the code. It is a Python-only option (default 12) that the JS never reads; the JS uses font_size.",
    "font_size": "Upper limit in px for the auto-fitted font of the state label (default 14). The label shrinks to fit, down to 3 px.",
    "state": "Set internally. The current state name is sent from Python's state property, and the JS also derives it from states[state_index].",
    "state_index": "Set internally from the Python state/state_index properties. Index of the current state; the JS clamps it to the valid range.",
    "states": "Set internally from the constructor's states list. The indicator dots are built from it once, when the element is created.",
    "text": "No effect found in the code. The button shows the current state name, not this text.",
-   "textColor": "No effect found in the code. It is a Python-only option (default [1, 1, 1, 0.8]) that the JS never reads; the JS uses text_color.",
    "text_color": "Text color of the title and state label. CSS string or RGB(A) list 0-1 (JS default '#fff').",
    "title": "Small title text above the state label. Set once when the element is created; later changes are not shown.",
    "title_font_size": "No effect found in the code. The title font is auto-fitted up to 100 px instead.",
@@ -81,15 +77,15 @@
     "arguments": "button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords)."
    },
    "doubleClick": {
-    "when": "Never. The JS of this widget sends no doubleClick event and Python does not handle one.",
-    "arguments": "None (never called)."
+    "when": "On a double click.",
+    "arguments": "button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords)."
    },
    "longClick": {
-    "when": "Never. The JS of this widget sends no longClick event and Python does not handle one.",
-    "arguments": "None (never called)."
+    "when": "When the button is held for 0.8 s; the release that follows is not a click.",
+    "arguments": "button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords)."
    },
    "rightClick": {
-    "when": "Never in practice. Python handles a 'rightClick' event, but the JS of this widget never sends one.",
+    "when": "On a right click (the context menu opens as well).",
     "arguments": "button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords)."
    },
    "indicatorClick": {
@@ -110,8 +106,7 @@
   },
   "notes": [
    "Clicks do not cycle the state. To get a toggle, register e.g. callbacks.click.register(lambda button, **_: button.increaseIndex()).",
-   "Python declares fontSize/textColor while the browser reads font_size/text_color, so use the snake_case names.",
-   "Indicator dots and the title are built once. Changing states or title after the GUI is built does not update them."
+   "fontSize and textColor are accepted as other spellings of font_size and text_color."
   ]
  },
  "ConfirmButton": {
@@ -148,23 +143,23 @@
     "arguments": "button=<ConfirmButton>, sender=<client> (keywords); a constructor callback= gets no arguments."
    },
    "doubleClick": {
-    "when": "On a double click or double tap. A double click does not arm or confirm the button.",
-    "arguments": "button=<ConfirmButton>, sender=<client> (keywords)."
+    "when": "Never: a confirm button ignores double and long clicks.",
+    "arguments": "—"
    },
    "longClick": {
-    "when": "On an 800 ms press. It is not gated by the confirmation.",
-    "arguments": "button=<ConfirmButton>, sender=<client> (keywords)."
+    "when": "Never: a confirm button ignores double and long clicks.",
+    "arguments": "—"
    },
    "rightClick": {
-    "when": "Never in practice (inherited from Button; the JS never sends it).",
+    "when": "On a right click (the context menu opens as well).",
     "arguments": "button=<ConfirmButton>, sender=<client> (keywords)."
    }
   },
   "methods": {},
   "notes": [
-   "The two clicks must be more than about 200 ms apart. A fast pair counts as a double click, which neither arms nor confirms the button.",
-   "doubleClick and longClick are not protected by the confirmation step.",
-   "Any config update from Python rebuilds the label and cancels an armed state."
+   "Every click counts at once. A fast double click arms the button but does not confirm it.",
+   "Double and long clicks are ignored, so they cannot get around the confirmation.",
+   "A config update from Python keeps an armed button armed."
   ]
  },
  "SliderWidget": {
@@ -180,7 +175,6 @@
   },
   "options": {
    "automaticReset": "Value the slider jumps back to after release (null = no reset). After the final value it sends this value too, so Python sees both.",
-   "automaticResetValue": "No effect found in the code. The JS reads automaticReset; this Python-only name is sent but ignored.",
    "color": "Background color of the tile. CSS string or RGB(A) list 0-1 (Python default [0.7, 0.7, 0.7]).",
    "continuousUpdates": "true sends the value while dragging, throttled to maxContinuousUpdatesPerSecond, and shows a 🔄 icon; false sends only on release and plays an 'accepted' flash.",
    "direction": "'horizontal' | 'vertical' (vertical fills from the bottom).",
@@ -202,8 +196,8 @@
     "arguments": "One positional argument: the new value, rounded to the increment and clamped (float or int)."
    },
    "click": {
-    "when": "Never. No code calls it.",
-    "arguments": "None (never called)."
+    "when": "When the slider is tapped without dragging (the value jumps there as well).",
+    "arguments": "One positional argument: the value."
    }
   },
   "methods": {
@@ -211,9 +205,8 @@
    "min_value / max_value / increment (attributes)": "Range and step. Change them with updateConfig(min_value=...), which sets the attribute and resends the configuration."
   },
   "notes": [
-   "Use automaticReset, not automaticResetValue. Only the former reaches the JS.",
-   "value_changed fires on every set, including when Python sets the value itself, so guard against feedback loops.",
-   "direction and maxContinuousUpdatesPerSecond are read once when the drag listeners are attached. Changing them later via updateConfig does not change the drag behaviour."
+   "automaticResetValue is accepted as another spelling of automaticReset.",
+   "value_changed fires on every set, including when Python sets the value itself, so guard against feedback loops."
   ]
  },
  "ClassicSliderWidget": {
@@ -229,7 +222,6 @@
   },
   "options": {
    "automaticReset": "Value the slider returns to after release (null = none). It is sent to Python after the final value.",
-   "automaticResetValue": "No effect found in the code (Python-only name; the JS reads automaticReset).",
    "backgroundColor": "Background color of the tile (Python default '#444', JS default '#333'). CSS string or RGB(A) list 0-1.",
    "continuousUpdates": "true sends values while dragging (throttled) and shows a 🔄 icon; false sends only on release with an 'accepted' flash.",
    "direction": "'horizontal' | 'vertical'.",
@@ -243,11 +235,10 @@
    "text_color": "Color of the title and value text.",
    "ticks": "List of values drawn as tick marks on the track. Python rounds and clamps them into the range.",
    "title": "Title text (default: the widget id), inserted as HTML.",
-   "titleFontSize": "No effect found in the code (declared with JS default 10, but nothing reads it).",
-   "titlePosition": "No effect found in the code (Python-only name, default 'top'; the JS reads title_position).",
+   "titleFontSize": "Font size of the title in px. None: the theme's size.",
    "title_position": "Where the title sits: the CSS styles 'top' and 'left' (JS default 'top'). Set as data-title-position.",
    "value": "Set internally. The current value, sent from Python's value property.",
-   "valueFontSize": "No effect found in the code (declared with JS default 12, but nothing reads it).",
+   "valueFontSize": "Font size of the value in px. None: the theme's size.",
    "valuePosition": "Where the value label sits relative to the track: the CSS styles 'center' (default) and 'right'.",
    "visible": "false hides the slider (default true)."
   },
@@ -257,8 +248,8 @@
     "arguments": "One positional argument: the new value, rounded and clamped."
    },
    "click": {
-    "when": "Never. No code calls it.",
-    "arguments": "None (never called)."
+    "when": "When the track is tapped without dragging (the value jumps there as well).",
+    "arguments": "One positional argument: the value."
    }
   },
   "methods": {
@@ -266,8 +257,7 @@
    "min_value / max_value / increment (attributes)": "Range and step. Change them with updateConfig(min_value=...)."
   },
   "notes": [
-   "Use title_position, not titlePosition. Python's declared titlePosition is ignored by the browser.",
-   "Any re-render (an updateConfig from Python, or the reset after release when automaticReset is set) rebuilds the track element without its pointerdown listener, so the slider can no longer be dragged until the page reloads.",
+   "titlePosition and automaticResetValue are accepted as other spellings of title_position and automaticReset.",
    "value_changed also fires when Python sets value itself."
   ]
  },
@@ -295,8 +285,7 @@
    "text_color": "Color of the title and value text (default '#fff').",
    "ticks": "List of values drawn as short tick lines across the arc. Python rounds and clamps them; it raises ValueError if this is not a list.",
    "title": "Title text (default: the widget id), inserted as HTML.",
-   "titlePosition": "No effect found in the code. Python normalises it to 'top' | 'left', but only checkGridSize() reads it, and nothing calls that.",
-   "title_position": "'top' | 'left' title placement. Any other value becomes 'top'. It is not declared in Python, so passing it logs an unknown-option warning but still works.",
+   "title_position": "'top' | 'left' title placement (default 'top'); any other value becomes 'top'.",
    "value": "Set internally. The current value; Python pushes changes with a setValue function call.",
    "visible": "false hides the dial."
   },
@@ -311,9 +300,9 @@
    "min_value / max_value / increment (attributes)": "Range and step used for rounding and clamping."
   },
   "notes": [
-   "Dragging is horizontal: 150 px of sideways movement covers the whole range. Vertical movement does nothing.",
+   "Drag right or up to turn it up, left or down to turn it down; 150 px cover the whole range. A click on the arc jumps there.",
    "The arc has a 20-degree gap at the bottom (not the top, as a code comment says). The value starts at the lower left and runs clockwise.",
-   "The browser's updateConfig only applies 'value'. Colors, range, ticks etc. cannot be changed after the dial is built."
+   "titlePosition is accepted as another spelling of title_position."
   ]
  },
  "MultiSelectWidget": {
@@ -332,7 +321,6 @@
    "options": "Set internally from the constructor's options dict. Keys are the values; each entry needs 'label' and may have 'color'.",
    "text_color": "Color of the title and label text.",
    "title": "Title text (default: the widget id), inserted as HTML. An empty title hides the title element.",
-   "titlePosition": "No effect found in the code (the JS default exists, but the code reads title_position).",
    "titleStyle": "No effect found in the code (the JS that applied it is commented out).",
    "title_position": "'top' | 'left' layout of the title relative to the value (Python default 'top').",
    "value": "Set internally from Python's value property. The selected key.",
@@ -344,8 +332,8 @@
     "arguments": "One positional argument: the widget's value after the change, i.e. the selected key, or the previous value if the key was rejected."
    },
    "long_click": {
-    "when": "Never. The browser sends multi_select_long_click after a 500 ms press, but Python's handler for it is commented out.",
-    "arguments": "None (never called)."
+    "when": "When the widget is pressed for 0.5 s.",
+    "arguments": "No arguments."
    }
   },
   "methods": {
@@ -353,9 +341,9 @@
    "options (attribute)": "The options dict."
   },
   "notes": [
-   "Pass value=. Without it, _value is never set, so reading value or building the configuration raises AttributeError.",
-   "The browser sends keys back as strings. Non-string keys (e.g. ints) are rejected on selection, but selection_changed still fires, with the old value.",
-   "Setting value to an unknown key before any valid value was set raises AttributeError."
+   "Without value= the first option is selected.",
+   "Keys can be of any type (e.g. ints); the string the browser sends back is mapped to the original key. An unknown value is rejected and selection_changed does not fire.",
+   "titlePosition is accepted as another spelling of title_position."
   ]
  },
  "CheckboxWidget": {
@@ -389,8 +377,7 @@
    "value (property, settable)": "Checked state. Setting it sends the value to the browser and fires callbacks.changed."
   },
   "notes": [
-   "callbacks.changed also fires for programmatic changes and once during construction (normally before anything is registered).",
-   "The class creates self.events.changed, but nothing ever emits it. Use callbacks.changed."
+   "callbacks.changed also fires for programmatic changes and once during construction (normally before anything is registered)."
   ]
  },
  "InputWidget": {
@@ -410,12 +397,10 @@
    "inputFieldColor": "Background color of the input field (Python default [1, 1, 1, 0.8]).",
    "inputFieldFontSize": "Font size of the field text. A number means pt at build time but px when changed later via updateConfig; a string is used as given.",
    "inputFieldPosition": "Horizontal placement of the field: 'center' | 'right' (4 px margin); anything else uses the default layout.",
-   "inputFieldTextColor": "No effect found in the code. It is a Python-only name (default [0, 0, 0]); the JS reads inputFieldtext_color.",
    "inputFieldWidth": "Width of the input field as a CSS length (default '100%'). null clears it.",
    "inputFieldtext_color": "Text color inside the input field (JS default '#000'). This is the name the browser reads.",
    "text_color": "Title color (Python default [1, 1, 1]).",
    "title": "Title text (default: the widget id), inserted as HTML. An empty title hides it.",
-   "titlePosition": "No effect found in the code (the JS default exists, but the code reads title_position).",
    "title_position": "'top' | 'left' title placement (default 'top').",
    "value": "Set internally from Python's value. The text shown in the field; None is shown empty.",
    "visible": "false hides the widget."
@@ -433,7 +418,7 @@
    "validator (attribute)": "The optional validation function."
   },
   "notes": [
-   "Use inputFieldtext_color for the field's text color. The Python-declared inputFieldTextColor is ignored by the browser.",
+   "inputFieldTextColor and titlePosition are accepted as other spellings of inputFieldtext_color and title_position.",
    "Without commit_on_blur, text typed but not confirmed with Enter is thrown away when the field loses focus.",
    "After a rejected commit, the field shows the last valid value and a red tooltip with the error for 3 s."
   ]
@@ -469,7 +454,7 @@
     "arguments": "Two positional arguments: x, y as floats in -1..1 (y is positive upwards)."
    },
    "long_click": {
-    "when": "Never in practice. Python handles 'joystick_long_click', but the joystick JS never sends it.",
+    "when": "When the knob is held still for 0.5 s.",
     "arguments": "No arguments."
    }
   },
@@ -481,9 +466,8 @@
    "fixed_axis / return_to_center (attributes)": "Axis lock and spring-back setting. Change them with updateConfig(fixed_axis=...)."
   },
   "notes": [
-   "With continuous_updates=False and return_to_center=True, Python only ever receives (0, 0) on release, never the dragged position.",
-   "A config update from Python rebuilds the base and knob without re-attaching the pointer listeners, so the joystick stops responding to drags after updateConfig.",
-   "Once fixed_axis has been set, the browser keeps the axis lock even if it is later set back to null."
+   "With continuous_updates=False and return_to_center=True, Python gets the position where the knob was let go, then (0, 0).",
+   "Setting fixed_axis back to None frees both axes again."
   ]
  },
  "DigitalNumberWidget": {
@@ -513,15 +497,16 @@
    "unit": "Unit string shown small behind the value (e.g. 'deg', 'm/s'); hidden when empty.",
    "value": "Current displayed number; set internally from the constructor `value` argument and the `.value` property, not as a config keyword.",
    "value_color": "Static color of the value text when no color range matches (overrides text_color for the value only); RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string, None = use text_color.",
-   "visible": "No effect found in the code."
+   "visible": "No effect found in the code.",
+   "warn_on_out_of_bounds": "Log a warning when a value outside min_value..max_value arrives (it is clamped either way)."
   },
   "callbacks": {},
   "methods": {
    "value (property, settable)": "Get/set the displayed number; the setter requires int or float (raises ValueError otherwise) and pushes the value to the browser immediately."
   },
   "notes": [
-   "min_value, max_value and increment are plain attributes after construction; changing them only reaches the browser with the next updateConfig().",
-   "Values outside min/max are not clamped and warn_on_out_of_bounds does nothing.",
+   "Setting min_value, max_value or increment sends the change to the browser at once.",
+   "Values are clamped to min_value..max_value. With warn_on_out_of_bounds, a warning is logged once each time the value leaves the range.",
    "The browser rounds the value to `increment`, so value=3.14159 with increment=1 shows 3."
   ]
  },
@@ -564,7 +549,7 @@
   },
   "notes": [
    "Trace values are clipped to the min_value..max_value range.",
-   "sample_period is fixed once the first value arrives; later config changes to it have no effect until the page is rebuilt.",
+   "Changing sample_period restarts the sampling clock and keeps the trace.",
    "Inherits everything else from DigitalNumberWidget (same constructor and .value)."
   ]
  },
@@ -596,7 +581,7 @@
    "set_to_wall_clock_now()": "Set the value to the current time of day in seconds since midnight (browser uses its own local time); does not start the clock."
   },
   "notes": [
-   "Python reset() shows the placeholder, while the JS reset() (not called from Python) would set 0.",
+   "reset() shows the placeholder, in Python and in the browser; use set(0) to show zero.",
    "To show a running time of day, call set_to_wall_clock_now() and then start().",
    "Python and browser keep separate timers; .value in Python can differ slightly from what is displayed."
   ]
@@ -628,7 +613,7 @@
   },
   "notes": [
    "Text is set with innerHTML, so '<' and '&' are interpreted as HTML.",
-   "A title added after the widget was built without one is not shown (the title row is only created at build time)."
+   "A title can be added or removed later with updateConfig(title=...)."
   ]
  },
  "StatusWidget": {
@@ -650,8 +635,8 @@
    "elements (property, settable)": "Dict of StatusWidgetElement; assigning a new dict or setting/deleting a key pushes the change to the browser."
   },
   "notes": [
-   "Changing a field of an existing element (elements['x'].status = 'ok') is not detected; reassign the element (elements['x'] = ...) or call updateConfig().",
-   "The number of rows is fixed when the widget is built; adding keys later does not add rows in an open page."
+   "Changing a field of an element (elements['x'].status = 'ok') updates the page.",
+   "Adding or removing elements adds or removes rows in an open page."
   ]
  },
  "LineScrollWidget": {
@@ -665,15 +650,16 @@
    "background_color": "Background color; RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string. Default transparent.",
    "font_size": "Font size in pt (default 7).",
    "include_time_stamp": "Prefix each line with '[HH:MM:SS] ' (browser local time when the line is rendered).",
-   "text_color": "Default line color, used when addLine gets no color; RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string."
+   "text_color": "Default line color, used when addLine gets no color; RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string.",
+   "max_lines": "Most lines kept, in Python and in the browser (default 1000); older ones are dropped."
   },
   "callbacks": {},
   "methods": {
    "addLine(text, color=None)": "Append a line; color (RGB(A) list or CSS string) overrides text_color for this line. Lines are kept in Python and replayed when the page is rebuilt."
   },
   "notes": [
-   "Time stamps are generated in the browser at render time, so lines replayed after a reload get the reload time.",
-   "The Python line list grows without limit and is not emptied by the context-menu 'Clear' (cleared lines come back on reload)."
+   "Each line carries its time stamp from Python, so it keeps it after a reload.",
+   "At most max_lines lines are kept. 'Clear' in the browser also empties the Python list; clear() does the same from Python."
   ]
  },
  "ImageWidget": {
@@ -696,8 +682,8 @@
    "image (property, settable)": "Get/set the image source; the setter re-encodes local files but does not push the change to an open page by itself (call updateConfig())."
   },
   "notes": [
-   "With parse_local_image=True a URL string is treated as a file path and raises ValueError.",
-   "Assigning .image does not update the browser until updateConfig() is called; use UpdatableImageWidget for changing images."
+   "With parse_local_image=True, http(s), data: and blob: URLs are passed through; any other string is read as a file.",
+   "Assigning .image (or updateConfig(image=...)) sends the new image."
   ]
  },
  "UpdatableImageWidget": {
@@ -711,7 +697,7 @@
    "clickable": "True gives a pointer cursor and press effect and sends a 'click' event to Python on click; Python only logs it (no callback).",
    "config": "Not a user option: the JS constructor spreads the whole widget payload into its configuration, so the payload's `config`/`data` objects show up as keys here. No effect found in the code.",
    "data": "Not a user option: the JS constructor spreads the whole widget payload into its configuration, so the payload's `config`/`data` objects show up as keys here. No effect found in the code.",
-   "fit": "CSS object-fit of the image: 'contain' | 'cover' | 'fill'. Python default 'fill' (stretches), JS default 'contain'.",
+   "fit": "CSS object-fit of the image: 'contain' (default, keeps proportions) | 'cover' | 'fill' (stretches).",
    "image": "Current image source (data URI); set internally by updateImage()/setFrom*() and included in the payload, not a config keyword.",
    "title": "Text used as the image's alt text and hover tooltip."
   },
@@ -726,7 +712,7 @@
    "image_data (attribute)": "The current data-URI string or None."
   },
   "notes": [
-   "The default fit from Python is 'fill', which distorts images whose aspect ratio differs from the cell; pass fit='contain' to keep proportions.",
+   "The default fit is 'contain', which keeps the image's proportions.",
    "Matplotlib rendering is serialized behind a global lock, so many updates per second from several threads will queue.",
    "Each update sends the full image as base64; large or frequent images cost bandwidth."
   ]
@@ -751,7 +737,7 @@
    "blink(time=250)": "Flash the circle once (pulse animation); time in ms after which the pulse class is removed."
   },
   "notes": [
-   "The diameter is computed from the element size at configure time and recomputed on window resize; if built while hidden it may start at size 0 until a resize or config update.",
+   "The diameter follows the cell size, also when the widget was built while hidden.",
    "To change color/blinking at runtime call updateConfig(color=..., blinking=...); there are no dedicated properties."
   ]
  },
@@ -812,8 +798,7 @@
    "showTrack(show: bool)": "Show or hide the bar."
   },
   "notes": [
-   "title_position and label_position cannot be changed after the widget is built.",
-   "handleEvent contains a typo (logger.warrning) and would raise AttributeError if the widget ever received an event."
+   "title_position and label_position can be changed with updateConfig()."
   ]
  },
  "BatteryIndicatorWidget": {
@@ -927,9 +912,7 @@
    "png_icon_path (property, settable)": "Get/set the PNG URL; same rebuild caveat.",
    "setValue(available: bool)": "Same as setting .available."
   },
-  "notes": [
-   "self.callbacks is replaced by JoystickIndicatorCallbacks, so the base widget's first_built callback is not available on this widget."
-  ]
+  "notes": []
  },
  "Widget_Group": {
   "summary": "A grid container that places child widgets in cells addressed by row/column with a width/height span, like a page. It is the base of Grid and ParameterTable and the page type inside a GroupPageWidget.",
@@ -970,9 +953,8 @@
    "getChildren() -> dict": "The children by id."
   },
   "notes": [
-   "updateConfig() only changes keys that are 'in' the config; options left at None (non_fit_aspect_ratio, title_on_hover, tabs, gap, title_bottom_border) count as absent, so updateConfig(gap=4) is silently ignored unless the option was set in the constructor.",
    "Rows and columns are 1-based and the default grid is 10x10; addWidget raises when the child does not fit.",
-   "updateConfig() rebuilds every child in the browser (full update), so frontend-only state of the children is lost."
+   "Changing rows, columns, fit or non_fit_aspect_ratio rebuilds the children in the browser; other options only restyle the group."
   ]
  },
  "Grid": {
@@ -1013,9 +995,8 @@
    "addWidget(...) / removeWidget(widget) / updateConfig(**kwargs)": "Inherited from Widget_Group."
   },
   "notes": [
-   "updateConfig() only changes keys that are 'in' the config; options left at None (non_fit_aspect_ratio, title_on_hover, tabs, gap, title_bottom_border) count as absent, so updateConfig(gap=4) is silently ignored unless the option was set in the constructor.",
    "Rows and columns are 1-based and the default grid is 10x10; addWidget raises when the child does not fit.",
-   "Unlike Stack/Tabs/Collapsible, Grid.remove() does not accept an id string and does not call the child's onDelete()."
+   "remove() takes the child or its id and calls the child's onDelete(); clear() removes all children."
   ]
  },
  "ParameterTable": {
@@ -1106,7 +1087,7 @@
    "showGroupBar(show=True) / hideGroupBar()": "Show or hide the group bar."
   },
   "notes": [
-   "The frontend does not implement adding/removing groups after it was built (handleAdd/handleRemove only log a warning) and ignores config updates, so add all groups before the widget is shown or reload the page.",
+   "Groups can be added and removed while the page is open; config changes (bar style, position, visibility) apply at once.",
    "Groups must be PagedWidgetGroup (constructor arg hidden=True keeps a group out of the bar; config option icon sets its icon). The tab label is the group's title, else its id.",
    "Tabs that do not fit in the bar move into a '... N' overflow menu."
   ]
@@ -1160,6 +1141,10 @@
    "first_built": {
     "when": "Inherited from Widget.",
     "arguments": "As defined by the base Widget."
+   },
+   "changed": {
+    "when": "When the user switches to another tab.",
+    "arguments": "child=<the widget shown>, title=<its tab title> (as in the tab bar)."
    }
   },
   "methods": {
@@ -1169,7 +1154,7 @@
    "updateConfig(**kwargs)": "Change options and push the new configuration."
   },
   "notes": [
-   "There is no callback for tab changes; read tabs.config.active, which the frontend updates on every click."
+   "callbacks.changed(child, title) fires when the user switches tabs; tabs.active_child is the child shown."
   ]
  },
  "Collapsible": {
@@ -1190,6 +1175,10 @@
    "first_built": {
     "when": "Inherited from Widget.",
     "arguments": "As defined by the base Widget."
+   },
+   "toggled": {
+    "when": "When the user folds or unfolds the section.",
+    "arguments": "One positional argument: collapsed (bool)."
    }
   },
   "methods": {
@@ -1199,7 +1188,7 @@
    "remove(child: Widget | str) / clear()": "Remove the child."
   },
   "notes": [
-   "There is no toggle callback; config.collapsed is updated when the user clicks the header.",
+   "callbacks.toggled(collapsed) fires when the user folds or unfolds it.",
    "When collapsed, the host cell shrinks to the header only in a Stack; in a grid the cell keeps its size and the header sits at the top."
   ]
  },
@@ -1229,7 +1218,7 @@
    "entries (deque attribute)": "The stored entries as dicts {time, level, source, text}."
   },
   "notes": [
-   "Changing min_level with updateConfig() does not change the active filter of an open page; it is read only when the widget is built.",
+   "Changing min_level with updateConfig() applies at once in an open page; a level the viewer picked in the browser stays until then.",
    "The Clear button in the browser also clears the Python buffer, so a reload does not bring the entries back."
   ]
  },
@@ -1260,7 +1249,7 @@
   },
   "notes": [
    "Only one phase can be open at a time; start_phase() closes the previous one.",
-   "Items that scrolled out on the left are removed from the browser, but Python keeps them (up to max_items) and re-sends them on reload, where they are discarded again.",
+   "Python drops items that left the time window, as the browser does.",
    "The frontend corrects for clock differences using the backend time sent with each item."
   ]
  },
@@ -1314,7 +1303,7 @@
   },
   "notes": [
    "Clicking a state does not change it; register mode_clicked and call set_state() yourself.",
-   "Lines are drawn only between neighbouring states in list order, not along the transitions; transitions only control which states are clickable.",
+   "Lines follow the transitions: neighbouring states get a straight line, others an arc above the row; one-way transitions have an arrow head. Without transitions the states are connected in order.",
    "Transitions are directed: add both (a, b) and (b, a) for a two-way transition."
   ]
  },
@@ -1358,6 +1347,14 @@
    "cell.callbacks.update": {
     "when": "cell.set() was called.",
     "arguments": "(cell: Cell)"
+   },
+   "group_added": {
+    "when": "When a group was added with add_group() or make_group().",
+    "arguments": "The group."
+   },
+   "group_deleted": {
+    "when": "When a group was removed with remove_group().",
+    "arguments": "The group."
    }
   },
   "methods": {
@@ -1383,9 +1380,9 @@
    "TableGroup(id, title, title_color='white', collapsible=False, group_color)": "A titled, optionally collapsible block of rows. group.make_row(id=None, **values) / group.add_row(row, index=None) / group.delete_row(row) manage its rows."
   },
   "notes": [
-   "Only TextInputColumn and ButtonColumn cells send edits to Python; checkbox, slider, select and multi-select cells only change in the browser (their JS hooks just log), so cell.update_request never fires for them.",
-   "There is no Table method to add a TableGroup: set table.items[group.id] = group and group._table = table yourself, before the table is shown (the frontend only builds groups from the initial payload).",
-   "delete_column() and adding a column after rows exist are not mirrored in an open browser page (the JS Table has no delete_column and does not backfill row cells); reload the page."
+   "Every editable cell (text input, checkbox, slider, select, multi-select, button) sends edits to Python as cell.callbacks.update_request(value).",
+   "Groups: table.make_group(...) / add_group(group) / remove_group(id), also while the page is open.",
+   "add_column() and delete_column() also work while the page is open; existing rows get the new cells."
   ]
  },
  "RT_Plot_Widget": {
@@ -1469,8 +1466,7 @@
   },
   "notes": [
    "Every RT_Plot_Widget starts its own WebSocket server (ports from 8800 upward), and the browser must be able to reach it in addition to the main GUI port.",
-   "A y-axis added with add_y_axis after a browser is connected is sent with the wrong key (the JS reads payload.id, Python sends 'name'), so add axes before the page connects; series whose axis is missing get a default axis in the browser, and a reconnect rebuilds everything from the full state.",
-   "Do not give the same key both inside plot_config and as a keyword argument (and never server_host): both are unpacked into one call and Python raises TypeError for duplicate keywords."
+   "A key given both in plot_config and as a keyword argument: the keyword argument wins."
   ]
  },
  "LinePlotWidget": {
@@ -1551,9 +1547,9 @@
    "plot.clear()": "Remove all series, lines and y-axes."
   },
   "notes": [
-   "Only 'title' is taken from plot_config; other plot options must be set with plot.set_theme(...) before the page is loaded, because set_theme, set_title and y_axis.set are not sent live.",
-   "The constructor always applies legend_position='bottom', grid_line_style='dotted', border_color=(0.4, 0.4, 0.4, 1) and border_width=1 after the title, overriding the LinePlotConfig defaults.",
-   "series.extend() replaces the browser's points with the new batch instead of appending; use series.set() with all points to stay consistent."
+   "Everything in plot_config is used; plot.set_title(), set_theme() and y_axis.set() apply live.",
+   "The widget's own defaults (legend at the bottom, dotted grid, grey border) are overridden by plot_config.",
+   "series.extend() appends points; series.set() replaces them."
   ]
  },
  "MapWidget": {
@@ -1651,7 +1647,6 @@
   },
   "notes": [
    "Each MapWidget runs its own WebSocket server (from port 8700 upwards) that the browser must reach in addition to the GUI port.",
-   "MapWidget.getConfiguration() returns an empty dict, so the common Widget options (border, tooltip, disabled, dim, ...) are not sent to the browser for this widget; they are also reported as undeclared MapConfig options.",
    "Map clicks are Events on widget.map.events (use .on(callback) or .wait()), not entries in widget.callbacks."
   ]
  },
@@ -1746,9 +1741,9 @@
    "object.visible(bool) / dim(bool) / highlight(bool) / set_visible(bool)": "Change visibility or emphasis of one object (on a group: all members)."
   },
   "notes": [
-   "Call babylon.start() before (or together with) gui.start(); without it the scene server does not run and the widget stays empty.",
+   "set_babylon(scene), or BabylonWidget(..., babylon=scene), starts the scene's server unless it already runs.",
    "The scene uses its own WebSocket port (default 9000), which must be free and reachable from the browser in addition to the GUI port.",
-   "BabylonWidget's babylon_id must equal BabylonVisualization's id (both default to 'babylon')."
+   "The widget follows the scene's id; babylon_id only matters if you never call set_babylon()."
   ]
  },
  "_common": {
@@ -1776,6 +1771,12 @@
    "events": "Property giving one Event per callback of widget.callbacks (e.g. widget.events.first_built.wait(timeout=...)).",
    "callbacks.first_built": "Declared callback container; the browser reports first_built when the widget is first shown, but Widget.onFirstBuilt() does not call it, so registered functions are never called.",
    "context_menu": "WidgetContextMenu of the widget; context_menu.addItem(ContextMenuItem(id, name=..., ...) or ContextMenuGroup(...)), removeItem(item | id), getItemByID(id); item.callbacks.click fires on click. Configure with the 'context_menu' constructor kwarg (background_color, text_color)."
+  },
+  "callbacks": {
+   "first_built": {
+    "when": "Once, when a browser shows the widget for the first time (it is built while visible).",
+    "arguments": "No arguments."
+   }
   }
  }
 }

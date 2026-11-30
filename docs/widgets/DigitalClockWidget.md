@@ -47,7 +47,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 
 ## Methods and properties
 
@@ -62,7 +62,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- Python reset() shows the placeholder, while the JS reset() (not called from Python) would set 0.
+- reset() shows the placeholder, in Python and in the browser; use set(0) to show zero.
 - To show a running time of day, call set_to_wall_clock_now() and then start().
 - Python and browser keep separate timers; .value in Python can differ slightly from what is displayed.
 

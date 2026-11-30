@@ -49,6 +49,7 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 | `unit` | `''` | Unit string shown small behind the value (e.g. 'deg', 'm/s'); hidden when empty. |
 | `value` | `0` (browser) | Current displayed number; set internally from the constructor `value` argument and the `.value` property, not as a config keyword. |
 | `value_color` | `[1.0, 1.0, 1.0]` | Static color of the value text when no color range matches (overrides text_color for the value only); RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string, None = use text_color. |
+| `warn_on_out_of_bounds` | — | Log a warning when a value outside min_value..max_value arrives (it is clamped either way). |
 
 <details><summary>Accepted, but without an effect in the current code</summary>
 
@@ -65,7 +66,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 
 ## Methods and properties
 
@@ -75,8 +76,8 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- min_value, max_value and increment are plain attributes after construction; changing them only reaches the browser with the next updateConfig().
-- Values outside min/max are not clamped and warn_on_out_of_bounds does nothing.
+- Setting min_value, max_value or increment sends the change to the browser at once.
+- Values are clamped to min_value..max_value. With warn_on_out_of_bounds, a warning is logged once each time the value leaves the range.
 - The browser rounds the value to `increment`, so value=3.14159 with increment=1 shows 3.
 
 ---

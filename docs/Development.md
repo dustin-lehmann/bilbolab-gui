@@ -40,6 +40,26 @@ cd bilbolab_gui
 npm run build
 ```
 
+## Tests
+
+```bash
+python tests/test_smoke.py     # builds everything the documentation shows, without a browser
+python tests/test_browser.py   # drives widgets in a headless Chrome and checks what arrives in Python
+```
+
+The browser test uses the built front end, so run `npm run build` first after changing JavaScript.
+
+## Widget reference
+
+The pages in `docs/widgets/` are generated; edit `tools/widget_descriptions.json` (what options and callbacks
+mean) or `tools/widget_examples.py`, then:
+
+```bash
+python tools/widget_docs.py                  # writes docs/widgets/ and docs/Widget-Reference.md
+python tools/record_widgets.py [Widget ...]  # records the animations (headless Chrome, ffmpeg)
+python tools/publish_wiki.py <wiki clone>    # copies docs/ into a clone of the wiki
+```
+
 ## Adding a widget
 
 1. A Python class in `lib/objects/python/`, derived from `Widget`, with a config dataclass and a `type`.

@@ -11,6 +11,7 @@ Home.md and _Sidebar.md in the wiki are written here as well.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sys
@@ -26,16 +27,24 @@ PAGES = [('Getting-Started', 'Getting started'), ('Widgets', 'Widgets'), ('Widge
          ('Plots-Map-and-3D', 'Plots, map and 3D'), ('Looks', 'Looks'), ('Development', 'Working on the framework')]
 
 
+def versioned(path: str) -> str:
+    """Raw URL of a docs image with a hash of its content: GitHub's image cache keeps the old picture otherwise."""
+    local = os.path.join(DOCS, path)
+    if os.path.exists(local):
+        return f'{RAW}{path}?v={hashlib.md5(open(local, "rb").read()).hexdigest()[:8]}'
+    return f'{RAW}{path}'
+
+
 def convert(text: str, in_widgets: bool) -> str:
     def image(match):
         alt, path = match.group(1), match.group(2)
         path = path[3:] if path.startswith('../') else path
         if in_widgets and not path.startswith('images/'):
             path = 'widgets/' + path
-        return f'![{alt}]({RAW}{path})'
+        return f'![{alt}]({versioned(path)})'
 
     text = re.sub(r'!\[([^\]]*)\]\((?!https?://)((?:\.\./)?images/[^)]+)\)', image, text)
-    text = re.sub(r'<img src="(?!https?://)(?:\.\./)?(images/[^"]+)"', lambda m: f'<img src="{RAW}{m.group(1)}"', text)
+    text = re.sub(r'<img src="(?!https?://)(?:\.\./)?(images/[^"]+)"', lambda m: f'<img src="{versioned(m.group(1))}"', text)
 
     def link(match):
         label, target, anchor = match.group(1), match.group(2), match.group(3) or ''

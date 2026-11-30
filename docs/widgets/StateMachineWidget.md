@@ -79,7 +79,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 ## Good to know
 
 - Clicking a state does not change it; register mode_clicked and call set_state() yourself.
-- Lines are drawn only between neighbouring states in list order, not along the transitions; transitions only control which states are clickable.
+- Lines follow the transitions: neighbouring states get a straight line, others an arc above the row; one-way transitions have an arrow head. Without transitions the states are connected in order.
 - Transitions are directed: add both (a, b) and (b, a) for a two-way transition.
 
 ---

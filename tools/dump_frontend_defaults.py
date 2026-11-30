@@ -43,6 +43,8 @@ try:
 finally:
     browser.close()
 path = os.path.join(os.path.dirname(__file__), 'frontend_defaults.json')
+if not result:
+    sys.exit(f'No widget classes found at {url}. Is a GUI running there? Nothing written.')
 json.dump(result, open(path, 'w'), indent=1, sort_keys=True)
 print(f'{sum(v["ok"] for v in result.values())} of {len(result)} widget classes read; written to {path}')
 for k, v in result.items():

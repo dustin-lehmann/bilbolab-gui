@@ -56,7 +56,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- Changing min_level with updateConfig() does not change the active filter of an open page; it is read only when the widget is built.
+- Changing min_level with updateConfig() applies at once in an open page; a level the viewer picked in the browser stays until then.
 - The Clear button in the browser also clears the Python buffer, so a reload does not bring the entries back.
 
 ---

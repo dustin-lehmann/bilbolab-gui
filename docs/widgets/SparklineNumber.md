@@ -68,7 +68,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 | Name | When | Arguments |
 |---|---|---|
-| `first_built` | — | — |
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 
 ## Methods and properties
 
@@ -79,7 +79,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 ## Good to know
 
 - Trace values are clipped to the min_value..max_value range.
-- sample_period is fixed once the first value arrives; later config changes to it have no effect until the page is rebuilt.
+- Changing sample_period restarts the sampling clock and keeps the trace.
 - Inherits everything else from DigitalNumberWidget (same constructor and .value).
 
 ---

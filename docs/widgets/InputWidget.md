@@ -49,21 +49,13 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 | `value` | `''` (browser) | Set internally from Python's value. The text shown in the field; None is shown empty. |
 | `visible` | `True` | false hides the widget. |
 
-<details><summary>Accepted, but without an effect in the current code</summary>
-
-| Option | Default | Note |
-|---|---|---|
-| `inputFieldTextColor` | `[0, 0, 0]` | No effect found in the code. It is a Python-only name (default [0, 0, 0]); the JS reads inputFieldtext_color. |
-| `titlePosition` | `'top'` (browser) | No effect found in the code (the JS default exists, but the code reads title_position). |
-
-</details>
-
 ## Callbacks and events
 
 Register a function with `widget.callbacks.<name>.register(f)`, or wait for the same thing with `widget.events.<name>.wait()` (see [Callbacks, events and bindings](../Callbacks-and-Bindings.md)).
 
 | Name | When | Arguments |
 |---|---|---|
+| `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
 | `value_changed` | When a value passes the datatype and validator checks: on a commit from the browser (Enter, or blur with commit_on_blur) or when Python calls setValue/sets value. It does not fire for rejected input. | One positional argument: the typed value (int, float, str or None). |
 
 ## Methods and properties
@@ -77,7 +69,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 
 ## Good to know
 
-- Use inputFieldtext_color for the field's text color. The Python-declared inputFieldTextColor is ignored by the browser.
+- inputFieldTextColor and titlePosition are accepted as other spellings of inputFieldtext_color and title_position.
 - Without commit_on_blur, text typed but not confirmed with Enter is thrown away when the field loses focus.
 - After a rejected commit, the field shows the last valid value and a red tooltip with the error for 3 s.
 
