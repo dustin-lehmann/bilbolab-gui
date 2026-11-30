@@ -318,19 +318,27 @@ def studio():
     entry('MapWidget', 'Map and 3D', (22, 12), build_map, animate_map)
 
     def build_scene(page):
+        """A walled 3 x 2 m arena: a pillar in the middle, blocks in the corners, two robots on paths that miss both."""
         w = BabylonWidget(widget_id='w')
         scene = BabylonVisualization(id='doc_babylon', babylon_config={'title': ''}, config=BabylonConfig(
-            camera=BabylonCamera(name='Default', target=[0, 0, 0], alpha=math.radians(-60), beta=math.radians(55),
-                                 radius=2.4, radius_upper_limit=12.0)))
+            camera=BabylonCamera(name='Default', target=[0, 0, -0.1], alpha=math.radians(-62), beta=math.radians(50),
+                                 radius=2.75, radius_upper_limit=12.0)))
         w.set_babylon(scene)
-        scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=8, tiles_y=6, color1=[0.42, 0.42, 0.42],
+        scene.addObject(CheckeredFloor('floor', tile_size=0.5, tiles_x=6, tiles_y=4, color1=[0.42, 0.42, 0.42],
                                        color2=[0.52, 0.52, 0.52]))
-        box = Box('box', color=[0.78, 0.42, 0.25], size={'x': 0.3, 'y': 1.0, 'z': 0.3})
-        box.setPosition(x=0.2, y=0.5, z=0.15)
-        scene.addObject(box)
-        pillar = Cylinder('pillar', color=[0.78, 0.42, 0.25], diameter=0.4, height=0.3)
-        pillar.setPosition(x=-0.8, y=-0.5, z=0.15)
+        wall = [0.33, 0.36, 0.42]
+        for name, x, y, sx, sy in (('wall_n', 0, 1.0, 3.1, 0.05), ('wall_s', 0, -1.0, 3.1, 0.05),
+                                   ('wall_e', 1.5, 0, 0.05, 2.0), ('wall_w', -1.5, 0, 0.05, 2.0)):
+            part = Box(name, color=wall, size={'x': sx, 'y': sy, 'z': 0.22})
+            part.setPosition(x=x, y=y, z=0.11)
+            scene.addObject(part)
+        pillar = Cylinder('pillar', color=[0.78, 0.42, 0.25], diameter=0.3, height=0.3)
+        pillar.setPosition(x=0, y=0, z=0.15)
         scene.addObject(pillar)
+        for k, (x, y) in enumerate(((1.25, 0.75), (-1.25, 0.75), (1.25, -0.75), (-1.25, -0.75))):
+            block = Box(f'block{k}', color=[0.78, 0.42, 0.25], size={'x': 0.25, 'y': 0.25, 'z': 0.2})
+            block.setPosition(x=x, y=y, z=0.1)
+            scene.addObject(block)
         w._robot = BabylonBilbo('robot', text='1', color=[0.0, 0.7, 0.9])
         scene.addObject(w._robot)
         w._robot2 = BabylonBilbo('robot2', text='2', color=[0.9, 0.55, 0.1])
@@ -340,13 +348,13 @@ def studio():
         return w
 
     def animate_scene(w, t):
-        a = t * 0.8
-        w._robot.set_state(x=1.2 * math.cos(a), y=0.9 * math.sin(a), theta=0.15 * math.sin(t * 3), psi=a + math.pi / 2)
-        # the second one drives a figure eight and leans into its turns
-        b = t * 0.9
-        x, y = 0.9 * math.sin(b), 0.45 * math.sin(2 * b)
-        dx, dy = 0.9 * math.cos(b), 0.9 * math.cos(2 * b)
-        w._robot2.set_state(x=x, y=y, theta=-0.2 * math.cos(2 * b), psi=math.atan2(dy, dx))
+        # robot 1 circles the pillar, robot 2 drives the outer lane the other way; both lean into their turns
+        a = t * 1.0
+        w._robot.set_state(x=0.55 * math.cos(a), y=0.4 * math.sin(a), theta=0.12 + 0.05 * math.sin(t * 4),
+                           psi=math.atan2(0.4 * math.cos(a), -0.55 * math.sin(a)))
+        b = -t * 0.7 + 1.0
+        w._robot2.set_state(x=1.1 * math.cos(b), y=0.72 * math.sin(b), theta=0.1 + 0.05 * math.sin(t * 3 + 1),
+                            psi=math.atan2(-0.72 * math.cos(b), 1.1 * math.sin(b)))
     entry('BabylonWidget', 'Map and 3D', (22, 12), build_scene, animate_scene)
 
     # --- layout ------------------------------------------------------------------------------------------------------
