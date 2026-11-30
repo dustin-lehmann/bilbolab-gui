@@ -37,6 +37,8 @@ import {BilboLimboWidget} from "./js/bilbo_limbo.js";
 import {CollapsibleWidget, StackWidget, TabsWidget} from "./js/layout.js";
 
 import {ConfirmButtonWidget, LogViewerWidget, SparklineNumberWidget, TimelineWidget} from "./js/extras.js";
+import {ExperimentDesignerWidget} from "./js/experiment_designer_widget.js";
+import {ExperimentViewerWidget} from "./js/experiment_viewer_widget.js";
 
 export let OBJECT_MAPPING = {
     'ButtonWidget': ButtonWidget,
@@ -90,6 +92,8 @@ export let OBJECT_MAPPING = {
     'sparkline_number': SparklineNumberWidget,
     'log_viewer': LogViewerWidget,
     'timeline': TimelineWidget,
+    'experiment_designer': ExperimentDesignerWidget,
+    'experiment_viewer': ExperimentViewerWidget,
 }
 
 /**

@@ -1,0 +1,117 @@
+{
+  "id": "demo_rover",
+  "label": "Demo Rover",
+  "categories": {
+    "drive":   { "label": "Drive",   "color": "#fd9644", "icon": "▶" },
+    "sensors": { "label": "Sensors", "color": "#4ecdc4", "icon": "◎" },
+    "signals": { "label": "Signals", "color": "#f7b731", "icon": "♫" }
+  },
+  "actions": {
+    "set_mode": {
+      "category": "drive",
+      "description": "Switch the drive mode of the rover.",
+      "transitionPorts": ["done"],
+      "params": {
+        "mode": { "type": "str", "default": "IDLE", "required": true, "options": ["IDLE", "MANUAL", "AUTO"], "description": "Drive mode" }
+      },
+      "dataDefs": {}
+    },
+    "drive": {
+      "category": "drive",
+      "description": "Drive with a forward speed and a turn rate.",
+      "transitionPorts": ["done"],
+      "params": {
+        "forward": { "type": "float", "default": 0.0, "required": true, "description": "Forward speed in m/s" },
+        "turn":    { "type": "float", "default": 0.0, "description": "Turn rate in rad/s" }
+      },
+      "dataDefs": {}
+    },
+    "move_to": {
+      "category": "drive",
+      "description": "Drive to a point and stop there.",
+      "transitionPorts": ["done", "timeout"],
+      "params": {
+        "x":         { "type": "float", "default": 0.0, "required": true, "description": "Target x in m" },
+        "y":         { "type": "float", "default": 0.0, "required": true, "description": "Target y in m" },
+        "max_speed": { "type": "float", "default": 0.3, "description": "Speed limit in m/s" },
+        "timeout":   { "type": "float", "default": 20.0, "description": "Give up after this many seconds" }
+      },
+      "dataDefs": {
+        "reached": { "type": "bool", "description": "True if the target was reached" }
+      }
+    },
+    "stop_motors": {
+      "category": "drive",
+      "description": "Stop both motors immediately.",
+      "transitionPorts": ["done"],
+      "params": {},
+      "dataDefs": {}
+    },
+    "read_distance": {
+      "category": "sensors",
+      "description": "Read the front distance sensor.",
+      "transitionPorts": ["done"],
+      "params": {
+        "samples": { "type": "int", "default": 5, "description": "Number of readings to average" }
+      },
+      "dataDefs": {
+        "distance": { "type": "float", "description": "Distance in m" }
+      }
+    },
+    "wait_for_obstacle": {
+      "category": "sensors",
+      "description": "Wait until something is closer than a threshold.",
+      "transitionPorts": ["done", "timeout"],
+      "params": {
+        "threshold": { "type": "float", "default": 0.3, "required": true, "description": "Distance in m" },
+        "timeout":   { "type": "float", "default": 10.0, "description": "Seconds" }
+      },
+      "dataDefs": {}
+    },
+    "beep": {
+      "category": "signals",
+      "description": "Beep the buzzer.",
+      "transitionPorts": ["done"],
+      "params": {
+        "frequency": { "type": "int", "default": 1000, "description": "Hz" },
+        "duration":  { "type": "float", "default": 0.2, "description": "Seconds" }
+      },
+      "dataDefs": {}
+    },
+    "set_led": {
+      "category": "signals",
+      "description": "Set the color of the status LED.",
+      "transitionPorts": ["done"],
+      "params": {
+        "color": { "type": "str", "default": "green", "options": ["off", "red", "green", "blue", "white"], "description": "LED color" }
+      },
+      "dataDefs": {}
+    }
+  },
+  "requirements": {
+    "require_mode": {
+      "category": "requirements",
+      "description": "The rover must be in this drive mode before the experiment starts",
+      "params": {
+        "mode": { "type": "str", "default": "IDLE", "required": true, "options": ["IDLE", "MANUAL", "AUTO"] }
+      },
+      "dataDefs": {},
+      "yamlMapping": { "type": "param", "key": "mode", "param": "mode" }
+    },
+    "require_battery": {
+      "category": "requirements",
+      "description": "Minimum battery voltage",
+      "params": {
+        "min_voltage": { "type": "float", "default": 7.0, "required": true, "description": "Volt" }
+      },
+      "dataDefs": {}
+    }
+  },
+  "guards": {
+    "stop_on_exit": {
+      "category": "guards",
+      "description": "Stop the motors when the experiment ends or fails",
+      "params": {}
+    }
+  }
+}

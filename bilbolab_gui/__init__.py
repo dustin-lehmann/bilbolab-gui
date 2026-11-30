@@ -26,7 +26,7 @@ Modules
     bilbolab_gui.scene3d   the 3D scene (BabylonJS) and its objects
 """
 
-__version__ = '0.1.0'
+__version__ = '0.2.0'
 
 from bilbolab_gui.gui import GUI, Category, Page
 from bilbolab_gui.app import App, Folder, FolderPage

@@ -1,0 +1,27 @@
+id: out_and_back
+description: Drive forward, pause, then drive back at the same speed
+timeout: 30.0
+variables:
+  speed: "0.2"
+  duration: "3.0"
+guards:
+  - type: stop_on_exit
+actions:
+  - type: set_mode
+    mode: AUTO
+  - type: drive
+    forward: "${speed}"
+    turn: 0.0
+  - type: wait_time
+    time: "${duration}"
+  - type: stop_motors
+  - type: wait_time
+    time: "1.0"
+  - type: drive
+    forward: "-${speed}"
+    turn: 0.0
+  - type: wait_time
+    time: "${duration}"
+  - type: stop_motors
+  - type: set_mode
+    mode: IDLE

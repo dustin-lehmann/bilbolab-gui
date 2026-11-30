@@ -97,6 +97,27 @@ sw.set_babylon(scene); scene.addObject(CheckeredFloor('floor', tile_size=0.5, ti
 bx = Box('box', color=[0.8, 0.4, 0.25], size={'x': 0.3, 'y': 1.0, 'z': 0.3}); bx.setPosition(x=0.5, y=0, z=0.15); scene.addObject(bx)
 rb = BabylonBilbo('robot', text='1', color=[0.0, 0.7, 0.9]); scene.addObject(rb); rb.set_state; scene.callbacks.floor_doubleclick.register; scene.start
 
+# experiments
+import tempfile
+ex_dir = os.path.join(os.path.dirname(__file__), '..', 'examples', 'experiment_designer')
+played = []
+with tempfile.TemporaryDirectory() as tpl:
+    ed = ExperimentDesignerWidget(widget_id='designer', actions=[os.path.join(ex_dir, 'actions', 'demo_rover.json'),
+                                  {'id': 'extra', 'actions': {'ping': {'category': 'x', 'params': {}}}}],
+                                  templates=tpl, on_play=lambda yaml, file_path, **_: played.append(yaml), transparent=True)
+    cfg = ed.getConfiguration()
+    assert [lib['id'] for lib in cfg['action_libraries']] == ['demo_rover', 'extra'] and 'move_to' in cfg['action_libraries'][0]['actions']
+    ed.handleEvent({'event': 'create_folder', 'data': {'folder': 'mine'}})
+    ed.handleEvent({'event': 'save_template', 'data': {'folder': 'mine', 'id': 't1', 'yaml': 'id: x\nactions:\n  - type: log\n'}})
+    ed.handleEvent({'event': 'save_template', 'data': {'folder': '..', 'id': 'evil', 'yaml': 'id: x\n'}})  # refused
+    templates = ed.getConfiguration()['templates']['program']['folders']
+    assert templates['mine']['templates'][0]['id'] == 't1' and 'id: t1' in templates['mine']['templates'][0]['yaml']
+    assert not os.path.exists(os.path.join(tpl, '..', 'evil.yaml'))
+    ed.handleEvent({'event': 'play', 'data': {'yaml': 'id: e', 'file_path': None}}); assert played == ['id: e']
+    ed.callbacks.stop; ed.set_mode; ed.set_action_states; ed.load_experiment; ed.connect_runner; ed.add_node
+ev = ExperimentViewerWidget('viewer', presets=[{'label': 'P', 'fields': ['a.b']}]); ev.load_data({'samples': []}, 'r.json')
+assert ev.getConfiguration()['presets'] == [[{'label': 'P', 'fields': ['a.b']}]]
+
 # commands
 def cmd_goto(x: float, y: float, speed: float = 0.5, slow: bool = False): return 'ok'
 root = CommandSet(name='root', description='My commands'); root.addCommand(Command(name='status', function=lambda: 'fine', description='d'))

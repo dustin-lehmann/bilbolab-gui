@@ -97,6 +97,36 @@ table.callbacks.applied.register(lambda changes, *a, **kw: print(changes))
 | `Timeline` | phases and events over time: `start_phase('Driving')`, `end_phase()`, `event('Goal')` |
 | `StateMachineWidget` | states and transitions as a graph, the current one highlighted, clicks reported |
 
+## Experiments
+
+| Widget | Use |
+|---|---|
+| [`ExperimentDesignerWidget`](widgets/ExperimentDesignerWidget.md) | a node editor for experiments; Play hands the experiment to Python as YAML |
+| [`ExperimentViewerWidget`](widgets/ExperimentViewerWidget.md) | the result of a run: overview, action timeline, log, plots of the samples |
+
+The designer brings general actions (flow, timing, events, variables, logging) and templates. What your robot or
+setup can do comes from your program: an action library (a JSON file or a dict: categories, actions with their
+parameters and ports, requirements, guards) and a folder of your own templates, which "Save Template" writes to.
+
+```python
+from bilbolab_gui.widgets import ExperimentDesignerWidget
+
+designer = ExperimentDesignerWidget('designer', actions='my_robot_actions.json', templates='experiment_templates',
+                                    on_play=lambda yaml, file_path, **kw: runner.start(yaml))
+page.add(designer, row=1, column=1, width=50, height=18)
+```
+
+Both also open as pages of their own, `/experiment-designer-popup.html` and `/experiment-viewer-popup.html`
+(for a second screen, or from a button with `button.function('openUrl', [url, 'noopener'])`). What they show
+there comes from the GUI:
+
+```python
+gui.set_experiment_defaults(actions='my_robot_actions.json', templates='experiment_templates',
+                            presets='viewer_presets.yaml')
+```
+
+The full example with an action library and templates is `examples/experiment_designer/`.
+
 ## Plots, map and 3D
 
 See [Plots, map and 3D](Plots-Map-and-3D.md).

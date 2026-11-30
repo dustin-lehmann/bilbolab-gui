@@ -178,6 +178,7 @@ Run any of them from the root of the repository with `python -m examples.<folder
 | `cli.cli_example` | the terminal and command sets |
 | `events.events_example` | a procedure that waits for the person at each step |
 | `popups_and_notifications.popups_example` | popups and callouts |
+| `experiment_designer.experiment_designer_example` | the experiment designer with an example robot's actions and templates, and the experiment viewer |
 | `advanced.maze_robot_example` | a robot exploring a maze, drawn live on a map |
 
 ## Documentation

@@ -25,6 +25,9 @@ from bilbolab_gui.lib.objects.python.popup import Popup
 from bilbolab_gui.lib.objects.python.log_viewer import LogViewer
 from bilbolab_gui.lib.objects.python.timeline import Timeline
 from bilbolab_gui.lib.objects.python.state_machine import StateMachineWidget
+# experiments
+from bilbolab_gui.lib.objects.python.experiment_designer import ExperimentDesignerWidget
+from bilbolab_gui.lib.objects.python.experiment_viewer import ExperimentViewerWidget
 # groups, and the base classes for your own widgets
 from bilbolab_gui.lib.objects.objects import (Widget, Widget_Group, PagedWidgetGroup, GroupPageWidget,
                                               ContextMenuItem, ContextMenuGroup)

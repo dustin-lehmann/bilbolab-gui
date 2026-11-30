@@ -1019,6 +1019,7 @@ class GUI_Payload:
     bottom_group: dict
     cli_terminal: dict
     type: str = 'gui'
+    experiment_defaults: dict | None = None
 
 
 @callback_definition
@@ -1508,9 +1509,33 @@ class GUI:
             categories={k: v.getPayload() for k, v in self.categories.items()},
             bottom_group=self.bottom_group.getPayload(),
             cli_terminal=self.cli_terminal.getPayload() if self.settings.enable_terminal else None,
+            experiment_defaults=getattr(self, '_experiment_defaults', None),
         )
 
         return payload
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def set_experiment_defaults(self, actions=None, templates: str | None = None, templates_label: str | None = None,
+                                presets=None):
+        """
+        What the experiment designer and viewer show when they are opened as pages of their own
+        (/experiment-designer-popup.html, /experiment-viewer-popup.html), without a widget: the robot's action
+        libraries and templates, and the viewer's plot presets. Same arguments as ExperimentDesignerWidget
+        (actions, templates) and ExperimentViewerWidget (presets). Sent to every page that connects.
+        """
+        from bilbolab_gui.lib.objects.python.experiment_designer import (load_action_libraries,
+                                                                          build_template_manifest,
+                                                                          _TEMPLATES_LIBRARY_ID)
+        from bilbolab_gui.lib.objects.python.experiment_viewer import load_presets
+        libraries = load_action_libraries(actions) if actions is not None else []
+        if templates_label is None:
+            templates_label = libraries[0]['label'] if libraries else 'Templates'
+        self._experiment_defaults = {
+            'action_libraries': libraries,
+            'action_library': libraries[0]['id'] if libraries else None,
+            'templates': build_template_manifest(templates, _TEMPLATES_LIBRARY_ID, templates_label),
+            'presets': load_presets(presets) if presets is not None else [],
+        }
 
     # ------------------------------------------------------------------------------------------------------------------
     def _initializeFrontend(self, frontend):

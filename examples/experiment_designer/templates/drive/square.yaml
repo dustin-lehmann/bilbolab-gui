@@ -1,0 +1,20 @@
+id: square
+description: Drive along the corners of a 1 m square
+timeout: 120.0
+actions:
+  - type: set_mode
+    mode: AUTO
+  - type: move_to
+    x: 1.0
+    y: 0.0
+  - type: move_to
+    x: 1.0
+    y: 1.0
+  - type: move_to
+    x: 0.0
+    y: 1.0
+  - type: move_to
+    x: 0.0
+    y: 0.0
+  - type: set_mode
+    mode: IDLE

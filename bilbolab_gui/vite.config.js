@@ -84,7 +84,9 @@ export default defineConfig({
         'camera-popup': path.resolve(__dirname, './camera-popup.html'),
         'map-popup': path.resolve(__dirname, './map-popup.html'),
         'chart-popup': path.resolve(__dirname, './chart-popup.html'),
-        'network-popup': path.resolve(__dirname, './network-popup.html')
+        'network-popup': path.resolve(__dirname, './network-popup.html'),
+        'experiment-designer-popup': path.resolve(__dirname, './experiment-designer-popup.html'),
+        'experiment-viewer-popup': path.resolve(__dirname, './experiment-viewer-popup.html')
       }
     }
   }

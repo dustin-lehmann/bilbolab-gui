@@ -206,6 +206,21 @@ def on_click(widget, mode_id, *args, **kwargs):
         machine.set_state(mode_id)
 
 machine.callbacks.mode_clicked.register(on_click)''',
+    'ExperimentDesignerWidget': '''from bilbolab_gui.widgets import ExperimentDesignerWidget
+
+def on_play(yaml, file_path, **kwargs):
+    print(yaml)                           # the experiment as YAML: hand it to your experiment runner
+
+designer = ExperimentDesignerWidget('designer',
+                                    actions='my_robot_actions.json',     # a JSON file, a dict, or a list of them
+                                    templates='experiment_templates',    # <folder>/<category>/<name>.yaml
+                                    on_play=on_play)
+page.add(designer, row=1, column=1, width=50, height=18)''',
+    'ExperimentViewerWidget': '''from bilbolab_gui.widgets import ExperimentViewerWidget
+
+viewer = ExperimentViewerWidget('viewer', presets=[{'label': 'Position', 'fields': ['state.x', 'state.y']}])
+page.add(viewer, row=1, column=1, width=50, height=18)
+viewer.load_file('results/run_3.json')     # or viewer.load_data(result_dict)''',
     'RT_Plot_Widget': '''from bilbolab_gui.plots import RT_Plot_Widget
 
 plot = RT_Plot_Widget(widget_id='motion', plot_config={'title': 'Motion', 'x_axis_config': {'window_time': 20}})

@@ -1130,6 +1130,13 @@ export class GUI {
                 this.rootContainer.style.setProperty('--category-bar-height', '0px');
             }
 
+            // Defaults for the experiment designer and viewer opened as pages of their own (see the popups)
+            if (config.experiment_defaults) {
+                try {
+                    localStorage.setItem('bilbolab_gui_experiment_defaults', JSON.stringify(config.experiment_defaults));
+                } catch (e) { /* storage full or disabled: the popups show the built-in content only */ }
+            }
+
             // Handle emergency stop option
             if (config.options && config.options.enable_emergency_stop === false) {
                 this._enableEmergencyStop = false;

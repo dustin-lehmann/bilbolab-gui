@@ -7,9 +7,13 @@ callbacks and events, and by tools/record_widgets.py to show the widget.
 from __future__ import annotations
 
 import dataclasses
+import os
 
-CATEGORIES = ['Buttons', 'Inputs', 'Displays', 'Indicators', 'Tables', 'Feedback', 'Plots', 'Map and 3D', 'Layout',
-              'Groups']
+CATEGORIES = ['Buttons', 'Inputs', 'Displays', 'Indicators', 'Tables', 'Feedback', 'Experiments', 'Plots', 'Map and 3D',
+              'Layout', 'Groups']
+
+# the example's action library and templates, used for the experiment designer
+_EXAMPLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'examples', 'experiment_designer')
 
 
 def _settings():
@@ -95,6 +99,11 @@ def entries():
             'w', states={'idle': ('Idle', [0.5, 0.5, 0.5]), 'armed': ('Armed', [0.8, 0.65, 0.2]),
                          'running': ('Running', [0.2, 0.7, 0.35])},
             transitions=[('idle', 'armed'), ('armed', 'running'), ('running', 'idle'), ('armed', 'idle')])),
+        # --- experiments ---------------------------------------------------------------------------------------------
+        ('ExperimentDesignerWidget', 'Experiments', lambda: W.ExperimentDesignerWidget(
+            'w', actions=os.path.join(_EXAMPLE, 'actions', 'demo_rover.json'),
+            templates=os.path.join(_EXAMPLE, 'templates'))),
+        ('ExperimentViewerWidget', 'Experiments', lambda: W.ExperimentViewerWidget('w')),
         # --- plots, map and 3D ---------------------------------------------------------------------------------------
         ('RT_Plot_Widget', 'Plots', lambda: W.RT_Plot_Widget(widget_id='w')),
         ('LinePlotWidget', 'Plots', lambda: W.LinePlotWidget(widget_id='w', title='Curve')),

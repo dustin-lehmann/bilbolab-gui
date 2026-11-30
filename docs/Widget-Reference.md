@@ -65,6 +65,13 @@ Options all widgets share: [Common options](widgets/Common-Options.md).
 | <img src="images/widgets/Timeline.gif" width="220"> | [Timeline](widgets/Timeline.md) | A horizontal time strip that scrolls with time and shows single events as markers and phases as bars, with 'now' at the right edge. |
 | <img src="images/widgets/StateMachineWidget.gif" width="220"> | [StateMachineWidget](widgets/StateMachineWidget.md) | Shows the states of any state machine as a row or column of colored circles with labels, highlights the current state and reports clicks on states reachable from it. |
 
+## Experiments
+
+| | Widget | |
+|---|---|---|
+|  | [ExperimentDesignerWidget](widgets/ExperimentDesignerWidget.md) | A node editor for experiments: actions (flow, timing, events, variables, logging and the actions of your robot or setup) connected on a canvas, with an action catalog, an inspector for parameters, variables and events, templates, undo and tabs. |
+|  | [ExperimentViewerWidget](widgets/ExperimentViewerWidget.md) | Shows the result of an experiment run: overview (id, status, duration, robot), action timeline and table, log, config/meta, and a sample plotter with plot presets. |
+
 ## Plots
 
 | | Widget | |
