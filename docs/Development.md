@@ -45,6 +45,8 @@ npm run build
 ```bash
 python tests/test_smoke.py     # builds everything the documentation shows, without a browser
 python tests/test_browser.py   # drives widgets in a headless Chrome and checks what arrives in Python
+python tests/test_exit.py      # the shutdown callbacks, with real signals; add the path of another exit.py
+                               # (e.g. BilboLab's core/utils/exit.py) to check that the two cooperate
 ```
 
 The browser test uses the built front end, so run `npm run build` first after changing JavaScript.

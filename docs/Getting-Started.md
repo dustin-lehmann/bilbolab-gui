@@ -86,6 +86,26 @@ button.updateConfig(text='Stop', color=[0.5, 0.15, 0.15])
 gui.print('written to the terminal of the page', color=[0.6, 0.85, 0.65])
 ```
 
+## Ending the program
+
+Ctrl-C (or SIGTERM, or the stop button of PyCharm) closes the GUI cleanly: its servers stop and the ports are
+free again for the next start. Your own clean-up can run at the same moment:
+
+```python
+from bilbolab_gui.utils.exit import register_exit_callback
+
+register_exit_callback(robot.stop, priority=10)      # a higher priority runs earlier
+```
+
+All registered functions run once, highest priority first, then the program ends. Each one has 3 seconds, all
+together 10; an error or a timeout is printed, and the next function still runs. They also run when the program
+ends normally.
+
+If your program sets its own handler for Ctrl-C (`signal.signal(signal.SIGINT, ...)`), it is left in place
+and a warning says so; call `run_exit_callbacks()` from `bilbolab_gui.utils.exit` in your handler to close the
+GUI as well. BilboLab's `core.utils.exit` is the same module and shares the same list, so callbacks registered
+with either one run together, in the order of their priorities.
+
 ## Ports
 
 | Port | For |
