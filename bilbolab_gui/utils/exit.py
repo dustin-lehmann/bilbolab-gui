@@ -1,6 +1,8 @@
 """
 Shutdown callbacks for the whole program: functions that must run when it ends, whether by Ctrl-C, a termination
-signal (SIGTERM; SIGHUP is PyCharm's stop button) or normally.
+signal (SIGTERM; SIGHUP is PyCharm's stop button; Ctrl-Break on Windows) or normally.
+
+Works on Linux, macOS and Windows; signals a system does not have (SIGHUP and SIGALRM on Windows) are left out.
 
     register_exit_callback(robot.stop, priority=10)    # a higher priority runs earlier
 
@@ -34,7 +36,7 @@ TOTAL_TIMEOUT = 10.0        # seconds for all of them
 
 DEBUG_OUTPUTS = False
 
-_SIGNALS = tuple(getattr(signal, name) for name in ('SIGINT', 'SIGTERM', 'SIGHUP') if hasattr(signal, name))
+_SIGNALS = tuple(getattr(signal, name) for name in ('SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK') if hasattr(signal, name))
 _SHARED_NAME = '_bilbolab_exit_registry'
 
 
@@ -165,7 +167,8 @@ def _raise_timeout(signum, frame):
 
 def _call(callback, name, timeout):
     """Call one callback with a time limit; report errors and timeouts."""
-    alarm = (threading.current_thread() is threading.main_thread() and hasattr(signal, 'setitimer'))
+    alarm = (threading.current_thread() is threading.main_thread() and hasattr(signal, 'setitimer')
+             and hasattr(signal, 'SIGALRM'))       # not on Windows: there the helper thread below is used
     if alarm:
         # main thread (signal handler, atexit): a timer signal interrupts a callback that takes too long
         previous = signal.signal(signal.SIGALRM, _raise_timeout)

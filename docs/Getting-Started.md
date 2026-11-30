@@ -88,7 +88,7 @@ gui.print('written to the terminal of the page', color=[0.6, 0.85, 0.65])
 
 ## Ending the program
 
-Ctrl-C (or SIGTERM, or the stop button of PyCharm) closes the GUI cleanly: its servers stop and the ports are
+Ctrl-C (or SIGTERM, the stop button of PyCharm, and Ctrl-Break on Windows) closes the GUI cleanly: its servers stop and the ports are
 free again for the next start. Your own clean-up can run at the same moment:
 
 ```python

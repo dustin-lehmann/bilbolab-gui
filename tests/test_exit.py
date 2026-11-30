@@ -4,6 +4,9 @@ itself a real signal where the case needs one.
 
     python tests/test_exit.py
     python tests/test_exit.py /path/to/other/exit.py     # also check that it cooperates with another copy
+
+Every case runs twice: as it is, and with the signal module reduced to what Windows has (no SIGHUP, SIGALRM,
+setitimer, ...). That checks the code paths for Windows; the delivery of signals there is not simulated.
 """
 import os
 import subprocess
@@ -14,6 +17,14 @@ import time
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PACKAGE_EXIT = os.path.join(ROOT, 'bilbolab_gui', 'utils', 'exit.py')
 OTHER_EXIT = sys.argv[1] if len(sys.argv) > 1 else PACKAGE_EXIT   # a second copy, loaded under another name
+
+WINDOWS_SIGNALS = """
+import signal
+for name in ('SIGHUP', 'SIGALRM', 'SIGUSR1', 'SIGUSR2', 'SIGQUIT', 'SIGKILL', 'SIGPIPE', 'SIGCHLD', 'setitimer',
+             'getitimer', 'ITIMER_REAL', 'alarm', 'pause', 'siginterrupt'):
+    if hasattr(signal, name):
+        delattr(signal, name)
+"""
 
 PRELUDE = f"""
 import importlib.util, os, signal, sys, threading, time
@@ -141,8 +152,8 @@ CASES = {
 }
 
 
-def run(code):
-    script = PRELUDE + textwrap.dedent(code)
+def run(code, windows=False):
+    script = (WINDOWS_SIGNALS if windows else '') + PRELUDE + textwrap.dedent(code)
     t0 = time.time()
     result = subprocess.run([sys.executable, '-c', script], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, timeout=30)
@@ -151,14 +162,16 @@ def run(code):
 
 
 failures = []
-for title, (code, expected, code_expected) in CASES.items():
-    lines, returncode, seconds = run(code)
-    ok = lines == expected and returncode == code_expected
-    print(f"{'ok  ' if ok else 'FAIL'} {title}  ({seconds:.1f} s)")
-    if not ok:
-        print(f"     expected {expected} and exit code {code_expected}")
-        print(f"     got      {lines} and exit code {returncode}")
-        failures.append(title)
+for windows in (False, True):
+    for title, (code, expected, code_expected) in CASES.items():
+        title = f"{'[windows signals] ' if windows else ''}{title}"
+        lines, returncode, seconds = run(code, windows)
+        ok = lines == expected and returncode == code_expected
+        print(f"{'ok  ' if ok else 'FAIL'} {title}  ({seconds:.1f} s)")
+        if not ok:
+            print(f"     expected {expected} and exit code {code_expected}")
+            print(f"     got      {lines} and exit code {returncode}")
+            failures.append(title)
 
 print('\nexit test', 'passed' if not failures else f'FAILED: {len(failures)}')
 sys.exit(1 if failures else 0)
