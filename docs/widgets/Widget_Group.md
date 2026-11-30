@@ -34,7 +34,7 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 | `background_color` | `'transparent'` | Background of the group (color list or CSS string). Default 'transparent'. |
 | `border_color` | `'#444'` | Border color. The default '#444' is replaced by the theme variable --group-border so themes can restyle it; any other value is used as is. Width comes from border_width. |
 | `columns` | `10` | Number of grid columns (repeat(columns, 1fr)). Python and JS default 10. |
-| `fill_empty` | `True` | True fills every unoccupied cell with a placeholder div (dashed outline in the legacy theme, invisible in the modern theme unless the grid overlay is on). Default True. |
+| `fill_empty` | `True` | True fills every unoccupied cell with a placeholder div (dashed outline in the classic look; in the dark and light looks visible while Alt+G shows the grid). Default True. |
 | `fit` | `True` | True: all rows are squeezed into the group's height (rows of 1fr, no scrolling). False: rows get a fixed height computed from the column width times non_fit_aspect_ratio, and the grid scrolls vertically. Default True. |
 | `gap` | `2` (browser) | Gap between grid cells in px; also used when computing cell height for fit=false. Left to the frontend (default 2) unless set. |
 | `non_fit_aspect_ratio` | `1` (browser) | Only when fit is false: row height = cell width x this ratio (1 = square cells). Left to the frontend (default 1) unless set. |

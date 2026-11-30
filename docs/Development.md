@@ -71,6 +71,6 @@ python tools/publish_wiki.py <wiki clone>    # copies docs/ into a clone of the 
 
 ## Styles
 
-The original stylesheets (`lib/styles/styles.css`, `widget-styles.css` and others) define the original look.
+The base stylesheets (`lib/styles/styles.css`, `widget-styles.css` and others) define the classic look.
 The dark and light looks are layered on top in `theme-modern.css` and `theme-light.css` and only apply when
-`<html data-theme="modern">` is set. A change to the looks goes into the theme files, not the originals.
+`<html data-theme="modern">` is set. A change to the dark or light look goes into the theme files, not the base stylesheets.

@@ -2,7 +2,8 @@
 
 ## The grid
 
-A page is a grid, 18 rows by 50 columns unless you give it another `grid_size`. A widget is placed by row,
+A page is a grid, 18 rows by 50 columns unless you give it another `grid_size` (see
+[Pages and categories](Pages-and-Categories.md#the-grid)). A widget is placed by row,
 column, width and height, counted in cells and starting at 1:
 
 ```python
@@ -45,8 +46,30 @@ Try them:
 python -m examples.layout.nodes_example
 ```
 
-## Earlier classes
+## Frames and titles
 
-`Widget_Group` (a bordered grid with an optional title), `GroupPageWidget` with `PagedWidgetGroup` (tabs) and
-the container classes are still there and still work; `examples/layout/layout_example.py` shows them. New
-pages are easier with the nodes above.
+`Grid` (and `Widget_Group`, the class it is built on, with `addWidget()` instead of `add()`) can draw a frame
+and a title around its cells:
+
+```python
+drive = Grid('drive', rows=2, columns=2, title='Drive', show_title=True, border_color=[0.36, 0.61, 0.86])
+```
+
+Every option is on its page in the [Widget reference](widgets/Grid.md).
+
+## Pages inside a page
+
+`GroupPageWidget` holds several grids (`PagedWidgetGroup`) and shows one at a time, switched with a bar of
+buttons or icons. Where `Tabs` takes any child, each page here is a grid of its own:
+
+```python
+from bilbolab_gui.widgets import GroupPageWidget, PagedWidgetGroup
+
+pages = GroupPageWidget(group_id='modes', group_bar_style='buttons')
+manual = PagedWidgetGroup(group_id='manual', title='Manual', rows=4, columns=6)
+manual.addWidget(joystick, row=1, column=1, width=3, height=4)
+pages.addGroup(manual)
+page.add(pages, row=1, column=1, width=20, height=10)
+```
+
+`examples/layout/layout_example.py` shows frames, nested grids and pages inside a page.

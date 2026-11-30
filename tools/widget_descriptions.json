@@ -938,7 +938,7 @@
    "background_color": "Background of the group (color list or CSS string). Default 'transparent'.",
    "border_color": "Border color. The default '#444' is replaced by the theme variable --group-border so themes can restyle it; any other value is used as is. Width comes from border_width.",
    "gap": "Gap between grid cells in px; also used when computing cell height for fit=false. Left to the frontend (default 2) unless set.",
-   "fill_empty": "True fills every unoccupied cell with a placeholder div (dashed outline in the legacy theme, invisible in the modern theme unless the grid overlay is on). Default True."
+   "fill_empty": "True fills every unoccupied cell with a placeholder div (dashed outline in the classic look; in the dark and light looks visible while Alt+G shows the grid). Default True."
   },
   "callbacks": {
    "first_built": {
@@ -981,7 +981,7 @@
    "background_color": "Background of the group (color list or CSS string). Default 'transparent'.",
    "border_color": "Border color. The default '#444' is replaced by the theme variable --group-border so themes can restyle it; any other value is used as is. Width comes from border_width.",
    "gap": "Gap between grid cells in px; also used when computing cell height for fit=false. Left to the frontend (default 2) unless set.",
-   "fill_empty": "True fills every unoccupied cell with a placeholder div (dashed outline in the legacy theme, invisible in the modern theme unless the grid overlay is on). Default True."
+   "fill_empty": "True fills every unoccupied cell with a placeholder div (dashed outline in the classic look; in the dark and light looks visible while Alt+G shows the grid). Default True."
   },
   "callbacks": {
    "first_built": {
@@ -1025,7 +1025,7 @@
    "background_color": "Background of the group (color list or CSS string). Default 'transparent'.",
    "border_color": "Border color. The default '#444' is replaced by the theme variable --group-border so themes can restyle it; any other value is used as is. Width comes from border_width.",
    "gap": "Gap between grid cells in px; also used when computing cell height for fit=false. Left to the frontend (default 2) unless set.",
-   "fill_empty": "True fills every unoccupied cell with a placeholder div (dashed outline in the legacy theme, invisible in the modern theme unless the grid overlay is on). Default True."
+   "fill_empty": "True fills every unoccupied cell with a placeholder div (dashed outline in the classic look; in the dark and light looks visible while Alt+G shows the grid). Default True."
   },
   "callbacks": {
    "changed": {
@@ -1059,7 +1059,7 @@
   ]
  },
  "GroupPageWidget": {
-  "summary": "A container that holds several PagedWidgetGroup grids and shows one at a time, switched with a bar of buttons or icons (older counterpart of Tabs).",
+  "summary": "A container that holds several PagedWidgetGroup grids and shows one at a time, switched with a bar of buttons or icons. Unlike Tabs, each page is a grid of its own.",
   "constructor": {
    "group_id": "Id of the widget (required, positional).",
    "**kwargs": "Options of GroupPageWidgetConfig."

@@ -24,10 +24,14 @@ Open the address the program prints, for example `http://192.168.1.20:8400/gui`.
 
 ```
 GUI
-└── Category      an entry in the sidebar
-    └── Page      a tab at the top; a grid of 50 columns and 18 rows
+└── Category      an entry in the sidebar (categories can also hold categories)
+    └── Page      a tab at the top; a grid of cells, 18 rows by 50 columns unless you choose another size
         └── widgets and layout nodes
 ```
+
+Around the pages there is more: a bar on top of each category, a terminal, two areas at the bottom for widgets
+that stay in view whatever page is open, and an emergency button. All of it is explained, with a picture, in
+**[Pages and categories](Pages-and-Categories.md)**.
 
 ```python
 import time
@@ -96,6 +100,8 @@ running.
 
 ## Next
 
+- [Pages and categories](Pages-and-Categories.md): the parts of the GUI, page grids, the bottom areas and
+  the emergency button
 - [Widgets](Widgets.md): what there is to put on a page
 - [Layout](Layout.md): arranging them
 - [Callbacks, events and bindings](Callbacks-and-Bindings.md): connecting them to your program

@@ -75,7 +75,7 @@ Optional extras: `pip install "bilbolab-gui[plots]"` for matplotlib figures in t
 | **Python connection** | callbacks for each event, events a program can wait for and combine (`button.events.click.wait()`), and `widget.bind(obj, 'attribute')` to keep a widget and a value in sync |
 | **Terminal** | a command line in the page for your own commands, with nested command sets, help and a command browser |
 | **Phone and tablet** | a second page for touch: folders of pages, portrait layout, and the same commands as a list to tap |
-| **Looks** | dark, light, and the original hand-written look; `?theme=modern`, `light` or `legacy` |
+| **Looks** | dark, light and classic; `?theme=modern`, `light` or `legacy` |
 
 ![A map with a planned path, the robot following it](docs/images/showcase-mission.jpg)
 
@@ -167,10 +167,11 @@ Run any of them from the root of the repository with `python -m examples.<folder
 | Example | What it shows |
 |---|---|
 | `getting_started.hello` | button, slider, number: the code above |
+| `getting_started.structure_example` | categories and sub-categories, a page with its own grid, the bottom areas, the emergency button |
 | `showcase.showcase_example` | the headline demo: a simulated robot with path planning on a map, joystick driving in 3D, a tuning page, and one page per kind of widget |
 | `app.app_example` | the phone and tablet app, with commands to tap |
 | `buttons`, `inputs`, `data_display`, `tables`, `media` | each kind of widget in depth |
-| `layout.nodes_example`, `layout.layout_example` | layout nodes; pages, groups and containers |
+| `layout.nodes_example`, `layout.layout_example` | layout nodes; frames, nested grids and pages inside a page |
 | `plots.realtime_plots_example`, `map.map_example` | plots and the map |
 | `babylon.babylon_example`, `babylon.robot_arm_example` | 3D scenes |
 | `cli.cli_example` | the terminal and command sets |
@@ -184,6 +185,7 @@ The [wiki](https://github.com/dustin-lehmann/bilbolab-gui/wiki) has a page per t
 [`docs/`](docs).
 
 - [Getting started](docs/Getting-Started.md)
+- [Pages and categories](docs/Pages-and-Categories.md): the parts of the GUI, page grids, bottom areas, the emergency button
 - [Widgets](docs/Widgets.md)
 - [Widget reference](docs/Widget-Reference.md): every widget with all options, defaults, callbacks and an animation
 - [Layout](docs/Layout.md)

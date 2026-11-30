@@ -177,7 +177,8 @@ try:
     b.mouse('mouseReleased', cx, cy, clicks=2)
     time.sleep(0.4)
     armed = b.js("!!document.querySelector('.confirmButton.is-armed')")
-    check('confirm button: a double click arms but does not confirm', armed and not seen.get('confirm'))
+    check('confirm button: a double click arms but does not confirm', armed and not seen.get('confirm'),
+          f"armed={armed} confirmed={len(seen.get('confirm', []))}x")
     time.sleep(0.4)
     b.click(cx, cy)
     check('confirm button: the next click confirms', wait_for('confirm'))
@@ -229,6 +230,13 @@ try:
     check('line plot: plot_config and live title', title == ['After', 'top'], str(title))
 
     check('first_built fires in Python', wait_for('first_built'))
+
+    # Alt+G shows the grid cells
+    b.js("document.activeElement && document.activeElement.blur(); 1")
+    b.send('Input.dispatchKeyEvent', type='rawKeyDown', modifiers=1, code='KeyG', key='g', windowsVirtualKeyCode=71)
+    b.send('Input.dispatchKeyEvent', type='keyUp', modifiers=1, code='KeyG', key='g', windowsVirtualKeyCode=71)
+    time.sleep(0.3)
+    check('Alt+G shows the grid', b.js("document.body.classList.contains('show-grid')"))
 
     errors = b.js("window.__errors")
     check('no errors in the browser console', not errors, str(errors)[:300])

@@ -2,7 +2,7 @@
 
 ![GroupPageWidget](../images/widgets/GroupPageWidget.gif)
 
-A container that holds several PagedWidgetGroup grids and shows one at a time, switched with a bar of buttons or icons (older counterpart of Tabs).
+A container that holds several PagedWidgetGroup grids and shows one at a time, switched with a bar of buttons or icons. Unlike Tabs, each page is a grid of its own.
 
 Category: [Groups](../Widget-Reference.md#groups)  
 Import: `from bilbolab_gui.widgets import GroupPageWidget`

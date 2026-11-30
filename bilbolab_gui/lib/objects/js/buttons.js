@@ -173,6 +173,10 @@ export class ButtonWidget extends Widget {
                 return;
             }
             if (event.detail === 1) {
+                if (!this.clickDelay) {          // no waiting for a possible double click
+                    this.handleClick();
+                    return;
+                }
                 this.clickTimer = setTimeout(() => {
                     this.handleClick();
                     this.clickTimer = null;
