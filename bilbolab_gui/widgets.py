@@ -8,6 +8,7 @@ from bilbolab_gui.lib.objects.python.select import MultiSelectWidget
 from bilbolab_gui.lib.objects.python.checkbox import CheckboxWidget
 from bilbolab_gui.lib.objects.python.text_input import InputWidget
 from bilbolab_gui.lib.objects.python.joystick import JoystickWidget
+from bilbolab_gui.lib.objects.python.color_picker import ColorPickerWidget
 # displays
 from bilbolab_gui.lib.objects.python.number import DigitalNumberWidget, DigitalClockWidget, SparklineNumber
 from bilbolab_gui.lib.objects.python.text import TextWidget, StatusWidget, StatusWidgetElement, LineScrollWidget

@@ -65,6 +65,13 @@ gain.callbacks.value_changed.register(lambda value, *args, **kwargs: print('gain
 stick = JoystickWidget('stick', title='Drive', show_values=True)
 page.add(stick, row=1, column=1, width=8, height=8)
 stick.callbacks.position_changed.register(lambda x, y, *args, **kwargs: robot.drive(forward=y, turn=x))''',
+    'ColorPickerWidget': '''from bilbolab_gui.widgets import ColorPickerWidget
+
+picker = ColorPickerWidget(widget_id='led_color', value=[1.0, 0.5, 0.0], title='Colour',
+                           swatches=[[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1]], max_updates_per_second=10)
+page.add(picker, row=1, column=1, width=10, height=8)
+picker.callbacks.value_changed.register(lambda value, *args, **kwargs: robot.set_led(value))  # [r, g, b], 0..1
+picker.value = [0.2, 0.4, 1.0]                             # from Python: does not call value_changed''',
     'DigitalNumberWidget': '''from bilbolab_gui.widgets import DigitalNumberWidget
 
 speed = DigitalNumberWidget(widget_id='speed', title='Speed', value=0, min_value=0, max_value=9,

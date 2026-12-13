@@ -470,6 +470,40 @@
    "Setting fixed_axis back to None frees both axes again."
   ]
  },
+ "ColorPickerWidget": {
+  "summary": "A colour picker with three switchable modes (hue/saturation wheel with a brightness slider, saturation/value box with a hue slider, RGB and HSV sliders with number fields), a hex field, a preview and optional preset swatches. Built on iro.js. Colours are [r, g, b] lists of floats from 0 to 1.",
+  "constructor": {
+   "widget_id": "Widget id; also the default title.",
+   "value": "Initial colour, [r, g, b] floats 0-1 (default white). Values are clamped; a fourth element is ignored.",
+   "config": "Optional dict of options, merged with **kwargs (kwargs win).",
+   "**kwargs": "Options from ColorPickerWidgetConfig."
+  },
+  "options": {
+   "title": "Title in the head of the widget (default: the widget id); '' hides it. Hidden on narrow widgets, where the mode buttons take the whole head.",
+   "swatches": "List of [r, g, b] preset colours shown as buttons next to the hex field; a click picks the colour and sends it. None or [] hides the row.",
+   "max_updates_per_second": "Maximum rate of value_changed while a handle is dragged (default 10). The colour at release is always sent.",
+   "mode": "Mode shown first: 'wheel' | 'box' | 'sliders' (default 'wheel'). The user switches with the buttons in the head; the choice is not sent to Python.",
+   "modes": "Modes offered, in this order (default ['wheel', 'box', 'sliders']). With a single mode the buttons are hidden.",
+   "value": "Set internally. The current colour, sent from Python's value property."
+  },
+  "callbacks": {
+   "value_changed": {
+    "when": "When the user changes the colour in the browser: while dragging (throttled to max_updates_per_second), at release, on a swatch click, and when the hex or a number field is confirmed. Not when Python sets value.",
+    "arguments": "One positional argument: the colour as [r, g, b] floats from 0 to 1."
+   },
+   "first_built": {
+    "when": "Inherited from Widget.",
+    "arguments": "As defined by the base Widget."
+   }
+  },
+  "methods": {
+   "value (property, settable)": "Current colour as [r, g, b] floats 0-1. Setting it clamps the values and updates the browser without calling value_changed; while the user drags a handle the browser keeps the user's colour."
+  },
+  "notes": [
+   "A change made in one browser is not pushed to other open browsers until Python sets value or the page is reloaded.",
+   "The colour is sent with four decimals; the hex field and the RGB number fields show it rounded to 0-255."
+  ]
+ },
  "DigitalNumberWidget": {
   "summary": "A numeric readout with fixed-width digits, optional unit, title and value-dependent coloring. Used to display a live measurement such as a speed or angle.",
   "constructor": {

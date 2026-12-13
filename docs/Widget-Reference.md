@@ -23,6 +23,7 @@ Options all widgets share: [Common options](widgets/Common-Options.md).
 | <img src="images/widgets/CheckboxWidget.gif" width="220"> | [CheckboxWidget](widgets/CheckboxWidget.md) | A labelled checkbox that sends its checked state to Python when toggled. |
 | <img src="images/widgets/InputWidget.gif" width="220"> | [InputWidget](widgets/InputWidget.md) | A single-line text field with a title that commits its text to Python on Enter. |
 | <img src="images/widgets/JoystickWidget.gif" width="220"> | [JoystickWidget](widgets/JoystickWidget.md) | An on-screen joystick: a round base with a draggable knob that reports an (x, y) position in -1..1 (up is +y) to Python. |
+|  | [ColorPickerWidget](widgets/ColorPickerWidget.md) | A colour picker with three switchable modes (hue/saturation wheel with a brightness slider, saturation/value box with a hue slider, RGB and HSV sliders with number fields), a hex field, a preview and optional preset swatches. |
 
 ## Displays
 

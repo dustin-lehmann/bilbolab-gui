@@ -2450,6 +2450,11 @@
 import {Widget} from "../objects.js";
 import {formatNumberWithIncrement, getColor} from "../../helpers.js";
 
+/** Compare two cell style configs (plain JSON from Python). */
+function sameConfig(a, b) {
+    return JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
+}
+
 /* ================================================================================================================== */
 export class TableCell {
 
@@ -5172,7 +5177,14 @@ export class Table extends Widget {
     update_cell({row, column, value, config}) {
         const cell = this.get_cell_by_row_and_column(row, column);
         if (cell) {
-            cell.update(value);
+            const overwrites = config?.overwrites;
+            if (overwrites && !sameConfig(overwrites, cell.configuration)) {
+                // The style changed (cell.overwrites in Python): draw the cell again in place.
+                // A value-only update keeps the cheap path below, so an input being edited keeps its focus.
+                this._redrawCell(cell, value, overwrites);
+            } else {
+                cell.update(value);
+            }
 
             // enforce row-level background after cell update (backend rule)
             const r = this.rows[row];
@@ -5181,6 +5193,16 @@ export class Table extends Widget {
         } else {
             console.warn(`Cell ${row}.${column} not found.`);
         }
+    }
+
+    _redrawCell(cell, value, overwrites) {
+        const old = cell.element;
+        cell.destroy?.();
+        cell.configuration = overwrites;
+        const holder = document.createElement('tr');
+        cell.draw_cell(holder);
+        cell.update(value);
+        if (old && old.parentNode && cell.element) old.replaceWith(cell.element);
     }
 
     accept_cell({row_id, column_id, value}) {

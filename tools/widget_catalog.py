@@ -59,6 +59,8 @@ def entries():
                                                         validator=lambda x: 0 <= x <= 10,
                                                         inputFieldWidth='80px', inputFieldPosition='right')),
         ('JoystickWidget', 'Inputs', lambda: W.JoystickWidget('w', title='Drive', show_values=True)),
+        ('ColorPickerWidget', 'Inputs', lambda: W.ColorPickerWidget('w', value=[1.0, 0.5, 0.0], title='Colour',
+                                                                    swatches=[[1, 0, 0], [0, 1, 0], [0, 0, 1]])),
         # --- displays ------------------------------------------------------------------------------------------------
         ('DigitalNumberWidget', 'Displays', lambda: W.DigitalNumberWidget(widget_id='w', title='Speed', value=0.42,
                                                                           min_value=0, max_value=99, increment=0.01,

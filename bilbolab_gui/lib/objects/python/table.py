@@ -76,8 +76,21 @@ class Cell:
         self._column_type = type(column)
 
     # ------------------------------------------------------------------------------------------------------------------
-    def set(self, value: Any) -> None:
-        self.value = value
+    def set(self, value: Any = ..., **style) -> None:
+        """Change the value and/or the style of the cell; an open browser updates at once.
+
+            cell.set('Stop')                                    # value only
+            cell.set('Stop', button_color=[0.3, 0.3, 0.3, 1])  # value and style
+            cell.set(text_color='red')                          # style only
+
+        Style keys are the cell's overwrites (anything its column accepts, e.g. text_color, background_color,
+        button_color, font_size, active, interactive); they are merged into ``cell.overwrites``. The browser
+        redraws the cell only when the style changed.
+        """
+        if value is not ...:
+            self.value = value
+        if style:
+            self.overwrites = {**(self.overwrites or {}), **style}
         if self.table is not None:
             self.table.update_cell(self)
         self.callbacks.update.call(self)
