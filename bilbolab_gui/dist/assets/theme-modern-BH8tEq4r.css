@@ -1068,19 +1068,19 @@
     padding: 10px 6px;
 }
 
-:root[data-theme="modern"].sidebar-collapsed #category_bar:hover,
+:root[data-theme="modern"].sidebar-collapsed #category_bar.peek,
 :root[data-theme="modern"].sidebar-collapsed #category_bar:focus-within {
     padding: 10px 8px;
     border-right-color: var(--t-line-strong);
 }
 
 /* in the rail the icons are the only thing to go by: a bit larger and brighter than in the open bar */
-:root[data-theme="modern"].sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-button__icon {
+:root[data-theme="modern"].sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__icon {
     font-size: 14px;
     color: var(--t-muted);
     opacity: 1;
 }
 
-:root[data-theme="modern"].sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-button.selected .category-button__icon {
+:root[data-theme="modern"].sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button.selected .category-button__icon {
     color: var(--t-strong);
 }

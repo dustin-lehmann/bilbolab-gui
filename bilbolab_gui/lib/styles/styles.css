@@ -1131,7 +1131,9 @@ html, body {
 
 /* === COLLAPSIBLE CATEGORY BAR ===================================================================================== */
 /* <html class="sidebar-collapsed"> shrinks the category bar to a rail of icons. Hovering the rail (or focusing
-   something in it) shows the full bar on top of the page without moving the content. */
+   something in it) shows the full bar on top of the page without moving the content. The hover is not a :hover
+   rule: gui.js sets .peek on the bar after a short delay, so the whole open state (width, labels, shadow, icon
+   colours) changes in one step, and a mouse that only passes over the rail does not open it. */
 #category_bar_toggle {
     flex: 0 0 auto;
     align-self: flex-end;
@@ -1167,37 +1169,63 @@ html, body {
     transition: width 130ms ease;
 }
 
-:root.sidebar-collapsed #category_bar:hover,
+:root.sidebar-collapsed #category_bar.peek,
 :root.sidebar-collapsed #category_bar:focus-within {
     width: var(--category-bar-expanded-width);
-    transition-delay: 120ms;
     box-shadow: 8px 0 24px rgba(0, 0, 0, 0.45);
 }
 
 /* the rail: icons only */
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-button__text,
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-button__top-icon,
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .connector-line,
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .toggle,
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .toggle-placeholder,
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) #favorites_section {
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__text,
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__top-icon,
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .connector-line,
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .toggle,
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .toggle-placeholder,
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) #favorites_section {
     display: none;
 }
 
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-item {
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-item {
     padding-left: 0 !important;
 }
 
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-button {
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button {
     justify-content: center;
     padding: 0;
 }
 
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) .category-button__icon {
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__icon {
     margin-right: 0;
 }
 
-:root.sidebar-collapsed #category_bar:not(:hover):not(:focus-within) #category_bar_toggle {
+/* sub-categories in the rail: a guide line on the left joins them to their parent above; the icon is a bit
+   smaller and moved right, towards where the open bar indents it */
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-item--sub::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 0;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 1px;
+    background: rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+}
+
+/* one continuous line through a run of siblings (bridges the gap between the items) */
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-item--sub:has(+ .category-item--sub)::before {
+    bottom: -2px;
+}
+
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-item--sub .category-button {
+    padding-left: 6px;
+}
+
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-item--sub .category-button__icon {
+    transform: scale(0.85);
+}
+
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) #category_bar_toggle {
     align-self: center;
 }
 

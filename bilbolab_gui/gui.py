@@ -1170,6 +1170,11 @@ class GUI:
 
     # ------------------------------------------------------------------------------------------------------------------
     def close(self):
+        """Stop the server, the front end and the task. Runs once: the GUI registers it as an exit callback itself,
+        and an application may also call it from its own close()."""
+        if getattr(self, '_closed', False):
+            return
+        self._closed = True
         self.logger.debug("Closing GUI")
         self.server.stop()
         if self.js_process is not None:

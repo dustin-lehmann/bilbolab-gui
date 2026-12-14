@@ -290,6 +290,18 @@ export class GUI {
         this.category_bar = document.createElement('aside');
         this.category_bar.id = 'category_bar';
 
+        // Collapsed bar: open it (class .peek) after the pointer rested on it briefly, all at once; close at once
+        const SIDEBAR_PEEK_DELAY = 120;  // ms
+        let sidebarPeekTimer = null;
+        this.category_bar.addEventListener('pointerenter', () => {
+            clearTimeout(sidebarPeekTimer);
+            sidebarPeekTimer = setTimeout(() => this.category_bar.classList.add('peek'), SIDEBAR_PEEK_DELAY);
+        });
+        this.category_bar.addEventListener('pointerleave', () => {
+            clearTimeout(sidebarPeekTimer);
+            this.category_bar.classList.remove('peek');
+        });
+
         // Collapse button: shrinks the bar to a rail of icons. While collapsed, hovering the rail shows the full
         // bar on top of the page, like vertical tabs in a browser. The state is remembered in this browser.
         const SIDEBAR_KEY = 'bilbolab_gui_sidebar_collapsed';
@@ -867,6 +879,8 @@ export class GUI {
                 // 1) make the <li>
                 const li = document.createElement('li');
                 li.className = 'category-item';
+                li.classList.toggle('category-item--sub', level > 0);  // the collapsed rail marks sub-categories
+                li.dataset.level = String(level);
                 li.style.position = 'relative';
                 li.style.paddingLeft = `${level * indentPx}px`;
 
