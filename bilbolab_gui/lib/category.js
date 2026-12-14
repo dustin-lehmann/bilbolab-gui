@@ -7,6 +7,34 @@ import {Callbacks, isObject, splitPath, writeToLocalStorage} from './helpers.js'
 import {Page} from './page.js';
 
 
+/**
+ * Kind of a category icon: 'svg' (inline SVG markup, starts with '<svg'), 'image' (path or URL ending in
+ * .png/.jpg/.svg, or a data:image URI) or 'text' (an emoji or a few letters).
+ */
+export function categoryIconKind(icon) {
+    const s = String(icon ?? '').trim();
+    if (s.startsWith('<svg')) return 'svg';
+    if (/^data:image\//i.test(s) || /\.(png|jpe?g|svg)$/i.test(s)) return 'image';
+    return 'text';
+}
+
+/** Fill an icon slot. SVG and image icons keep their own colours (the modern theme greys out text icons only). */
+export function setCategoryIcon(slot, icon) {
+    slot.innerHTML = '';
+    const kind = icon ? categoryIconKind(icon) : 'text';
+    slot.classList.toggle('category-button__icon--graphic', kind !== 'text');
+    if (!icon) return;
+    if (kind === 'svg') {
+        slot.innerHTML = String(icon).trim();  // markup comes from the Python app, not from users
+    } else if (kind === 'image') {
+        const img = document.createElement('img');
+        img.src = icon;
+        slot.appendChild(img);
+    } else {
+        slot.textContent = icon;
+    }
+}
+
 export class CategoryButton extends Widget {
     constructor(id, category, data = {}) {
 
@@ -32,15 +60,7 @@ export class CategoryButton extends Widget {
         // left icon slot
         this.iconSlot = document.createElement('span');
         this.iconSlot.className = 'category-button__icon';
-        if (this.configuration.icon) {
-            if (/\.(png|jpe?g|svg)$/i.test(this.configuration.icon)) {
-                const img = document.createElement('img');
-                img.src = this.configuration.icon;
-                this.iconSlot.appendChild(img);
-            } else {
-                this.iconSlot.textContent = this.configuration.icon;
-            }
-        }
+        setCategoryIcon(this.iconSlot, this.configuration.icon);
         this.element.appendChild(this.iconSlot);
 
         // text
@@ -101,7 +121,7 @@ export class CategoryButton extends Widget {
     /** if you ever need to update name / icon at runtime */
     updateConfig(cfg) {
         if (cfg.name != null) this.textSpan.textContent = cfg.name;
-        if (cfg.icon != null) this.iconSlot.textContent = cfg.icon;
+        if (cfg.icon != null) setCategoryIcon(this.iconSlot, cfg.icon);
         if (cfg.top_icon != null) {
             if (!this.topSlot) {
                 this.topSlot = document.createElement('span');

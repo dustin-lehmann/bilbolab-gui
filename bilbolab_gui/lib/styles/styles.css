@@ -51,7 +51,7 @@ html, body {
     var(--headbar-height)            /* row 1: headbar */
     var(--category-bar-height)       /* row 2: category_head_bar */
     var(--page-height)               /* row 3: page_bar */
-    auto                             /* row 4: content */
+    minmax(0, 1fr)                   /* row 4: content: the rest, may shrink below its content height */
     var(--bottom-height); /* row 5: bottombar */
 
     grid-template-areas:
@@ -246,6 +246,19 @@ html, body {
     justify-content: center;
     margin-right: 8px;
     font-size: 18px;
+}
+
+/* SVG / image icons: fill the slot and keep their colours in every theme */
+.category-button__icon--graphic {
+    filter: none !important;
+    opacity: 1 !important;
+}
+
+.category-button__icon--graphic > svg,
+.category-button__icon--graphic > img {
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 
 /* text label */

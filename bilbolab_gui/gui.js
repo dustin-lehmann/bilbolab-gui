@@ -9,7 +9,7 @@ import './lib/styles/objects.css';
 // NOTE: Page must be imported before WidgetGroup to ensure mapping.js
 // loads before group.js, resolving their circular dependency correctly.
 import {Page} from './lib/page.js';
-import {Category} from './lib/category.js';
+import {Category, categoryIconKind} from './lib/category.js';
 import {Popup} from './lib/popup.js';
 import {Callout} from './lib/callout.js';
 
@@ -434,7 +434,7 @@ export class GUI {
             if (object instanceof Page) {
                 button_text = `${object.parent.configuration.name} / ${object.configuration.name}`
             } else if (object instanceof Category) {
-                if (object.configuration.icon) {
+                if (object.configuration.icon && categoryIconKind(object.configuration.icon) === 'text') {
                     button_text = `${object.configuration.icon} ${object.configuration.name}`
                 } else {
                     button_text = object.configuration.name;

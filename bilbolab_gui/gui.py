@@ -76,7 +76,7 @@ class Category_Configuration:
     color: str | None = None
     max_pages: int = 10
     collapsed: bool = False
-    icon: str = '📁'  # Default icon for the category
+    icon: str = '📁'  # emoji/text, image path or URL (.png/.jpg/.svg, data:image), or inline '<svg ...>' markup
 
 
 # ----------------------------------------------------------------------------------------------------------------------
