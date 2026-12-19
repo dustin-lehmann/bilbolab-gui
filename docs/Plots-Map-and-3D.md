@@ -135,3 +135,23 @@ scene.set_label('phase', 'Phase 2: drive to the goal', x=0.03, y=0.06)   # text 
 The animation on the [BabylonWidget](widgets/BabylonWidget.md) page is made with exactly these calls.
 
 `python -m examples.babylon.babylon_example` shows objects, camera presets and markers placed by clicking.
+
+## Your own textures and 3D models
+
+A texture or model is named by its file name; the front end loads it from `textures/` or `models/`. The package
+brings a few generic ones. Keep your project's files in a folder of your own and name it:
+
+```
+my_project/assets/textures/carpet.png
+my_project/assets/models/my_robot.babylon
+```
+
+```python
+gui = GUI(..., asset_folders=['my_project/assets'])
+# or once per process, before the GUI starts:
+from bilbolab_gui.assets import add_asset_folder
+add_asset_folder('my_project/assets')
+```
+
+The environment variable `BILBOLAB_GUI_ASSETS` does the same without code (several folders separated like `PATH`).
+Your folders are searched before the package's own files, so a file of the same name replaces a built-in one.

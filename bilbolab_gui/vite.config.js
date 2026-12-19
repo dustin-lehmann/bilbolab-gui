@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import * as path from 'node:path'
+import * as fs from 'node:fs'
 import { resolve } from 'path'
 
 // Your own widgets and 3D objects ("extensions"): JavaScript files outside this folder that are bundled with
@@ -26,6 +27,41 @@ function extensions() {
     },
     load(id) {
       if (id === RESOLVED) return EXTENSIONS.map(file => `import ${JSON.stringify(file)};`).join('\n')
+    },
+  }
+}
+
+// A project's own textures and 3D models (bilbolab_gui/assets.py): folders with textures/ and models/ in them,
+// passed in BILBOLAB_GUI_ASSET_FOLDERS (a JSON list). A requested file is looked for there first.
+const ASSET_FOLDERS = JSON.parse(process.env.BILBOLAB_GUI_ASSET_FOLDERS || '[]')
+const ASSET_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml',
+  '.webp': 'image/webp', '.gif': 'image/gif', '.json': 'application/json', '.babylon': 'application/json',
+  '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.obj': 'text/plain', '.stl': 'model/stl',
+  '.hdr': 'application/octet-stream', '.env': 'application/octet-stream', '.dds': 'application/octet-stream'}
+
+function assets() {
+  return {
+    name: 'bilbolab-gui-assets',
+    configureServer(server) {
+      if (!ASSET_FOLDERS.length) return
+      server.middlewares.use((req, res, next) => {
+        let parts
+        try {
+          parts = decodeURIComponent(req.url.split(/[?#]/)[0]).split('/').filter(Boolean)
+        } catch (e) {
+          return next()
+        }
+        if (!parts.length || parts.some(part => part.startsWith('.'))) return next()
+        for (const folder of ASSET_FOLDERS) {
+          const file = path.join(folder, ...parts)
+          if (fs.existsSync(file) && fs.statSync(file).isFile()) {
+            res.setHeader('Content-Type', ASSET_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream')
+            fs.createReadStream(file).pipe(res)
+            return
+          }
+        }
+        next()
+      })
     },
   }
 }
@@ -56,7 +92,7 @@ export default defineConfig({
   root: './',
   base: './',
   publicDir: './lib/assets',
-  plugins: [pages(), extensions(), vue()],
+  plugins: [assets(), pages(), extensions(), vue()],
   resolve: {
     alias: {
       // the public API for your own widgets and 3D objects: import {Widget, registerWidget} from 'bilbolab-gui'

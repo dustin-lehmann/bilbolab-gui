@@ -24,6 +24,7 @@ import mimetypes
 import os
 import threading
 
+from bilbolab_gui.assets import asset_folders, find_asset
 from bilbolab_gui.utils.js.vite import run_vite_app
 
 # pages that are reachable without ".html", as with the Vite dev server
@@ -48,6 +49,10 @@ class _Handler(http.server.SimpleHTTPRequestHandler):
             query = self.path[len(path):]
             self.path = PAGES.get(path, PAGES.get(path.rstrip('/'))) + query
         super().do_GET()
+
+    def translate_path(self, path):
+        # a project's own textures and models (bilbolab_gui.assets) come before the files of the front end
+        return find_asset(path) or super().translate_path(path)
 
     def end_headers(self):
         # the pages are small and change with the package version: do not let the browser keep an old one
@@ -137,11 +142,17 @@ def run_frontend(project_path: str, host: str = 'localhost', port: int = 8400, e
         from bilbolab_gui import frontend as frontend_build
         project = frontend_build.project_folder()
         return run_vite_app(project, host=host, port=port, env_vars=env_vars, print_link=print_link,
-                            extra_env=frontend_build.vite_environment(extensions))
+                            extra_env={**frontend_build.vite_environment(extensions), **_asset_environment()})
 
     if frontend_mode(project_path) == 'dev':
-        return run_vite_app(project_path, host=host, port=port, env_vars=env_vars, print_link=print_link)
+        return run_vite_app(project_path, host=host, port=port, env_vars=env_vars, print_link=print_link,
+                            extra_env=_asset_environment())
     return _static(os.path.join(project_path, 'dist'), host, port, env_vars, print_link)
+
+
+def _asset_environment() -> dict:
+    """The asset folders for the Vite config (vite.config.js serves them before its public folder)."""
+    return {'BILBOLAB_GUI_ASSET_FOLDERS': json.dumps(asset_folders())}
 
 
 def _static(directory: str, host: str, port: int, env_vars: dict, print_link: bool):

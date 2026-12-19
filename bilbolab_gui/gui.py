@@ -11,6 +11,7 @@ import uuid
 from dataclasses import is_dataclass
 
 # === CUSTOM IMPORTS ===================================================================================================
+from bilbolab_gui.assets import add_asset_folder
 from bilbolab_gui.utils.callbacks import callback_definition, CallbackContainer
 from bilbolab_gui.utils.colors import rgb_to_hex
 from bilbolab_gui.utils.dict_utils import update_dict
@@ -1134,8 +1135,10 @@ class GUI:
                  task: bool = True,
                  Ts: float = 0.05,
                  frontend: str | None = None,
-                 frontend_extensions: list | None = None):
+                 frontend_extensions: list | None = None,
+                 asset_folders: list | None = None):
         """
+        :param asset_folders: folders with your own ``textures/`` and ``models/`` (see bilbolab_gui/assets.py)
         :param frontend: folder of a front end built with your own widgets (python -m bilbolab_gui.frontend build)
         :param frontend_extensions: JavaScript entry files of your own widgets: runs the Vite development server
                                     with them (needs Node.js). See the wiki page "Your own widgets".
@@ -1155,6 +1158,8 @@ class GUI:
         self.Ts = Ts
         self.frontend = frontend
         self.frontend_extensions = list(frontend_extensions or [])
+        for folder in asset_folders or []:
+            add_asset_folder(folder)
 
         self.update_message = GUI_UpdateMessage()
 
