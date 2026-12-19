@@ -107,7 +107,8 @@ def logo_data_uri(path: str | None) -> str | None:
 
 
 def run_frontend(project_path: str, host: str = 'localhost', port: int = 8400, env_vars: dict | None = None,
-                 print_link: bool = False, frontend: str | None = None, extensions=None, logo: str | None = None):
+                 print_link: bool = False, frontend: str | None = None, extensions=None, logo: str | None = None,
+                 icon: str | None = None):
     """
     Serve the front end and return something with ``terminate()``.
 
@@ -115,11 +116,15 @@ def run_frontend(project_path: str, host: str = 'localhost', port: int = 8400, e
     :param frontend: folder of a front end built with ``python -m bilbolab_gui.frontend build`` (served as it is)
     :param extensions: your own JavaScript entry files: runs the Vite development server with them
     :param logo: image file shown instead of BILBOLab's logo
+    :param icon: image file for the browser tab (favicon) instead of BILBO's
     """
     env_vars = dict(env_vars or {})
     logo = logo_data_uri(logo)
     if logo:
         env_vars['LOGO'] = logo
+    icon = logo_data_uri(icon)
+    if icon:
+        env_vars['ICON'] = icon
 
     if frontend:
         directory = os.path.abspath(frontend)
@@ -140,7 +145,7 @@ def run_frontend(project_path: str, host: str = 'localhost', port: int = 8400, e
 
 
 def _static(directory: str, host: str, port: int, env_vars: dict, print_link: bool):
-    config = {key.lower(): value for key, value in env_vars.items()}  # ws_host, ws_port, ws_port_app, logo
+    config = {key.lower(): value for key, value in env_vars.items()}  # ws_host, ws_port, ws_port_app, logo, icon
     served = StaticFrontend(directory, host, port, config)
     if print_link:
         print(f"Front end at http://{host}:{port}/")

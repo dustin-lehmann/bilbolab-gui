@@ -52,7 +52,7 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 
 | Option | Default | Note |
 |---|---|---|
-| `text` | `''` (browser) | No effect found in the code. The button shows the current state name, not this text. |
+| `text` | `''` (browser) | Shown instead of the current state name when set, e.g. a passing state that has no dot ('Connecting'). The dots still mark `state_index`. Empty: the state name. |
 | `title_font_size` | `14` (browser) | No effect found in the code. The title font is auto-fitted up to 100 px instead. |
 
 </details>
@@ -66,7 +66,7 @@ Register a function with `widget.callbacks.<name>.register(f)`, or wait for the 
 | `click` | On a left click on the button (not on an indicator dot). The state does not change automatically. | button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords). |
 | `doubleClick` | On a double click. | button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords). |
 | `first_built` | Once, when a browser shows the widget for the first time (it is built while visible). | No arguments. |
-| `indicatorClick` | When an indicator dot is clicked. The clicked index is sent, but Python does not use it. | button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords). These are the current values, not the clicked dot's index. |
+| `indicatorClick` | When an indicator dot is clicked. The state does not change automatically. | button=<MultiStateButton>, state=<clicked state name>, index=<clicked dot's index> (keywords). |
 | `longClick` | When the button is held for 0.8 s; the release that follows is not a click. | button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords). |
 | `rightClick` | On a right click (the context menu opens as well). | button=<MultiStateButton>, state=<current state name>, index=<current state index> (keywords). |
 | `state` | When the state or state_index property is set to a different value. | button=<MultiStateButton>, state=<new state name>, index=<new state index> (keywords). |

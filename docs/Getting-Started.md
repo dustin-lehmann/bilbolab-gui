@@ -125,3 +125,4 @@ running.
 - [Widgets](Widgets.md): what there is to put on a page
 - [Layout](Layout.md): arranging them
 - [Callbacks, events and bindings](Callbacks-and-Bindings.md): connecting them to your program
+- [Layout files and the editor](Layout-Editor.md): drawing a GUI instead of writing it

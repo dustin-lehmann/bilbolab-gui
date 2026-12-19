@@ -118,7 +118,10 @@
 }
 
 :root[data-theme="modern"] .bilbolab_logo {
-    max-height: 70%;
+    /* whole pixels (70% of the bar gave a fractional size and position, which blurs/jumps on repaints) */
+    height: 34px;
+    width: auto;
+    max-height: none;
 }
 
 :root[data-theme="modern"] .status-indicator {
@@ -664,7 +667,8 @@
 :root[data-theme="modern"] .statusWidget .statusWidgetElement {
     padding-left: 0;
     gap: 8px;
-    grid-template-columns: auto 1fr auto;
+    /* the label keeps its width on one line; a long value is cut with an ellipsis instead of wrapping */
+    grid-template-columns: auto max-content minmax(0, 1fr);
     border-bottom: 1px solid var(--t-line);
 }
 
@@ -680,6 +684,7 @@
 :root[data-theme="modern"] .statusWidget .statusWidgetElement .statusName {
     font-size: 13px !important;
     font-weight: 400;
+    white-space: nowrap;
 }
 
 :root[data-theme="modern"] .statusWidget .statusWidgetElement .statusValue {
@@ -689,6 +694,16 @@
     color: var(--t-muted);
     justify-content: flex-end;
     width: auto;
+    display: block;
+    height: auto;
+    align-self: center;
+    min-width: 0;
+    max-width: 100%;
+    justify-self: end;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 /* === GROUPS ======================================================================================================= */
@@ -1065,7 +1080,7 @@
 
 :root[data-theme="modern"].sidebar-collapsed #category_bar {
     background-color: var(--t-panel);
-    padding: 10px 6px;
+    padding: 10px 8px;  /* as in the open bar: the connector lines of sub-categories keep their place */
 }
 
 :root[data-theme="modern"].sidebar-collapsed #category_bar.peek,
@@ -1083,4 +1098,36 @@
 
 :root[data-theme="modern"].sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button.selected .category-button__icon {
     color: var(--t-strong);
+}
+
+/* === SETTINGS ====================================================================================================== */
+:root[data-theme="modern"] #gui_settings_button {
+    color: var(--t-faint);
+}
+
+:root[data-theme="modern"] #gui_settings_button:hover,
+:root[data-theme="modern"] #category_bar.settings-open #gui_settings_button {
+    color: var(--t-accent);
+}
+
+:root[data-theme="modern"] .gui-settings-sheet {
+    border-color: var(--t-line-strong);
+    background: var(--t-panel);
+    color: var(--t-strong);
+    font-family: var(--t-sans);
+}
+
+:root[data-theme="modern"] .gui-settings-label {
+    color: var(--t-muted);
+    opacity: 1;
+}
+
+:root[data-theme="modern"] .gui-settings-options,
+:root[data-theme="modern"] .gui-settings-options button + button {
+    border-color: var(--t-line-strong);
+}
+
+:root[data-theme="modern"] .gui-settings-options button.is-selected {
+    background: var(--t-accent);
+    color: #fff;
 }

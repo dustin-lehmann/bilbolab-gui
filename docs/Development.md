@@ -7,6 +7,7 @@ bilbolab_gui/              the package, and at the same time the front-end proje
   gui.py, app.py           the desktop GUI and the phone app (Python)
   gui.js, app.js           the same two on the browser side
   gui.html, app.html       their pages
+  design.py, designer.py   layout files, the generated program, and the Python side of the layout editor
   lib/                     widgets, layout, plots, map, terminal, styles: Python and JavaScript side by side
   babylon/                 the 3D scene
   cli/                     the command line library
@@ -61,6 +62,21 @@ python tools/widget_docs.py                  # writes docs/widgets/ and docs/Wid
 python tools/record_widgets.py [Widget ...]  # records the animations (headless Chrome, ffmpeg)
 python tools/publish_wiki.py <wiki clone>    # copies docs/ into a clone of the wiki
 ```
+
+## The layout editor
+
+`design.py` reads a layout file and builds the GUI (`populate`, `place`), connects functions by name and
+generates the program. `designer.py` is the editor: the layout stays a structure of dicts and lists; the browser
+(`lib/designer/designer.js`, loaded only when Python calls the GUI's `design` function) sends each change as an
+action, `Editor` applies it and rebuilds the widgets whose entry changed, then sends the layout back. The palette
+is `GROUPS` in `designer.py`, with `NEW` (the options a new widget starts with) and `SIZES`.
+
+The pictures in the palette are `lib/designer/thumbs/<Type>.png`, one frame of each animation of the widget
+reference: `ffmpeg -ss 2.5 -i docs/images/widgets/<Type>.gif -frames:v 1 -vf "scale='min(240,iw)':-1" <Type>.png`.
+A type without a picture shows its initials.
+
+`bilbolab_gui/widget_descriptions.json` is the copy of the option texts that ships for the editor's tooltips;
+`tools/widget_docs.py` writes it. `python tests/test_design.py` covers everything but the browser.
 
 ## Widgets from outside the package
 

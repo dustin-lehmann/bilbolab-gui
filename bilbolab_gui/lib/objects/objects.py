@@ -15,6 +15,7 @@ from bilbolab_gui.lib.messages import AddMessage, AddMessageData, RemoveMessage,
 from bilbolab_gui.lib.utilities import check_for_spaces, split_path, check_id
 from bilbolab_gui.lib.objects import grid
 from bilbolab_gui.lib.objects.bindings import Binding
+from bilbolab_gui.lib.highlight import highlight_payload
 from bilbolab_gui.lib.objects.config import ConfigBase, WidgetConfig
 
 
@@ -357,7 +358,25 @@ class Widget(GUI_Object):
         self.enable(False)
 
     # ------------------------------------------------------------------------------------------------------------------
-    def dim(self, dim: bool = True):
+    def setHighlight(self, color=None, label: str = '', pulse: bool = False, width: int = 2,
+                     strength: float = 1.0):
+        """
+        Frame this widget (or group) in a colour with a soft inner glow, e.g. red while something is active.
+        ``color=None`` removes it. ``label``: small tag at the top edge; ``pulse``: the glow breathes slowly;
+        ``width``: line width in px;
+        ``strength`` 0..1: how strong line and glow are (0.4 = a light tint). The frame never blocks clicks. Categories have the same: Category.setHighlight.
+        """
+        highlight = highlight_payload(color, label, pulse, width, strength)
+        if highlight == self.config.get('highlight'):
+            return
+        self.config['highlight'] = highlight
+        self.function(function_name='setHighlight', args=[highlight], spread_args=True)
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def dim(self, dim: bool | float = True):
+        """Dim the widget: True (strong), False, or an opacity 0..1 (e.g. 0.45 for values that are not live)."""
+        if self.config.get('dim') == dim:
+            return
         self.function(
             function_name='dim',
             args=dim,

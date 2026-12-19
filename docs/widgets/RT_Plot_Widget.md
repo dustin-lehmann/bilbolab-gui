@@ -82,6 +82,7 @@ speed.set_value(robot.speed)          # in your loop
 | `add_timeseries config: line_join` | 'miter', 'bevel' or 'round'. Default 'miter'. |
 | `add_timeseries config: stepped` | Step interpolation: False, True, 'before', 'after' or 'middle'. Default False. |
 | `add_timeseries config: value` | Initial value of the series. Default 0.0. |
+| `plot_config.frame_rate` | How often per second the plot scrolls (default 60). Lower values save processor time, but the lines then move in visible steps, which shows most on dashed lines. |
 
 ## Callbacks and events
 

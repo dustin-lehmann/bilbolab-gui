@@ -194,6 +194,11 @@ def main():
     from bilbolab_gui.lib.objects.config import WidgetConfig
     common = {f.name for f in dataclasses.fields(WidgetConfig)}
     describe = json.load(open(os.path.join(HERE, 'widget_descriptions.json')))
+    # the layout editor shows these texts next to the options: a small copy that ships with the package
+    slim = {name: {key: info[key] for key in ('summary', 'constructor', 'options') if key in info}
+            for name, info in describe.items()}
+    with open(os.path.join(HERE, '..', 'bilbolab_gui', 'widget_descriptions.json'), 'w') as file:
+        json.dump(slim, file, separators=(',', ':'), sort_keys=True)
     frontend = json.load(open(os.path.join(HERE, 'frontend_defaults.json')))
     os.makedirs(OUT, exist_ok=True)
 

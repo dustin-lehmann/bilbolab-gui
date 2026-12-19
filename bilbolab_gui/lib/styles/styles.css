@@ -686,6 +686,13 @@ html, body {
     cursor: pointer;
 }
 
+/* The logo on a layer of its own: otherwise Chrome sometimes re-rasterizes the scaled image (SVG in particular)
+   when something near it repaints (hover, click), and it seems to jump in size */
+.bilbolab_logo {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
 
 /* === OBJECT GROUP STYLES ========================================================================================== */
 .object-group__grid {
@@ -1178,6 +1185,7 @@ html, body {
 /* the rail: icons only */
 :root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__text,
 :root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__top-icon,
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__tag,
 :root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .connector-line,
 :root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .toggle,
 :root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .toggle-placeholder,
@@ -1231,4 +1239,303 @@ html, body {
 
 :root.sidebar-collapsed #category_bar_toggle {
     color: rgba(255, 255, 255, 0.85);
+}
+
+
+/* === SUB-CATEGORIES ================================================================================================ */
+/* How sub-categories are set apart from their parent, in the rail and in the open bar alike (so nothing changes when
+   the bar opens). <html data-subcategories="tray|gaps|inset">, chosen in the settings (gear at the bottom of the
+   bar). renderCategoryTree() marks the items: --parent (top-level item with shown children), --sub, --last (last
+   item of a group). */
+:root {
+    --subcat-tray: rgba(255, 255, 255, 0.045);
+    --subcat-inset: rgba(0, 0, 0, 0.28);
+    --subcat-divider: rgba(255, 255, 255, 0.1);
+}
+
+:root[data-scheme="light"] {
+    --subcat-tray: rgba(0, 0, 0, 0.045);
+    --subcat-inset: rgba(0, 0, 0, 0.07);
+    --subcat-divider: rgba(0, 0, 0, 0.12);
+}
+
+/* Tray: parent and children share one faint rounded background */
+:root[data-subcategories="tray"] .category-item--parent,
+:root[data-subcategories="tray"] .category-item--sub {
+    background: var(--subcat-tray);
+}
+
+:root[data-subcategories="tray"] .category-item--parent {
+    border-radius: 7px 7px 0 0;
+}
+
+/* the 2px gaps between the items: a shadow of the same colour fills them */
+:root[data-subcategories="tray"] .category-item--parent,
+:root[data-subcategories="tray"] .category-item--sub:not(.category-item--last) {
+    box-shadow: 0 2px 0 0 var(--subcat-tray);
+}
+
+:root[data-subcategories="tray"] .category-item--last {
+    border-radius: 0 0 7px 7px;
+}
+
+/* Inset: the children sit in a darker pocket under the parent */
+:root[data-subcategories="inset"] .category-item--sub {
+    background: var(--subcat-inset);
+}
+
+:root[data-subcategories="inset"] .category-item--sub:not(.category-item--last) {
+    box-shadow: 0 2px 0 0 var(--subcat-inset);
+}
+
+:root[data-subcategories="inset"] .category-item--last {
+    border-radius: 0 0 7px 7px;
+}
+
+:root[data-subcategories="inset"] .category-item--parent .category-button {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+/* Gaps: no marker; smaller icons and a divider after the group */
+:root[data-subcategories="gaps"] .category-item--sub .category-button__icon {
+    transform: scale(0.8);
+}
+
+:root[data-subcategories="gaps"] .category-item--last {
+    margin-bottom: 7px;
+}
+
+:root[data-subcategories="gaps"] .category-item--last::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    bottom: -5px;
+    height: 1px;
+    background: var(--subcat-divider);
+    pointer-events: none;
+}
+
+/* === SETTINGS ====================================================================================================== */
+/* Gear at the bottom of the category bar; it opens a small sheet next to the bar (look, sidebar, sub-categories) */
+#gui_settings_button {
+    flex: 0 0 auto;
+    align-self: flex-start;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 30px;
+    margin-top: 6px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+}
+
+#gui_settings_button:hover,
+#category_bar.settings-open #gui_settings_button {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.gui-settings-sheet {
+    position: fixed;
+    z-index: 1000;
+    min-width: 280px;
+    padding: 12px 14px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background: #24262b;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    color: #e6e9ee;
+    font-size: 12px;
+}
+
+.gui-settings-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.gui-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.gui-settings-label {
+    white-space: nowrap;
+    opacity: 0.65;
+}
+
+.gui-settings-options {
+    display: inline-flex;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.gui-settings-options button {
+    border: 0;
+    padding: 4px 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.gui-settings-options button + button {
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gui-settings-options button:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.gui-settings-options button.is-selected {
+    background: #3b6fd8;
+    color: #fff;
+}
+
+
+/* === HIGHLIGHT FRAME ============================================================================================== */
+/* A coloured frame with a soft inner glow (lib/highlight.js), over a whole category (#category_highlight) or over
+   one widget/group (.gui-highlight--widget, inside the widget's container). Set from Python with
+   Category.setHighlight / Widget.setHighlight. Never blocks the mouse. */
+.gui-highlight {
+    pointer-events: none;
+    z-index: 50;
+    border-radius: 8px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    --hl-rgb: 230, 60, 60;
+    --hl-width: 2px;
+    --hl-strength: 1;
+    box-shadow: inset 0 0 0 var(--hl-width) rgba(var(--hl-rgb), calc(0.75 * var(--hl-strength))),
+                inset 0 0 22px 2px rgba(var(--hl-rgb), calc(0.35 * var(--hl-strength)));
+}
+
+.gui-highlight.on {
+    opacity: 1;
+}
+
+.gui-highlight.on.pulse {
+    animation: gui-highlight-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gui-highlight-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+}
+
+.gui-highlight__label {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 10px 2px;
+    border-radius: 0 0 6px 6px;
+    background: rgba(var(--hl-rgb), 0.8);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+}
+
+/* over a whole category: head bar, page tabs and pages */
+#category_highlight {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    position: relative;
+}
+
+/* over one widget or group: covers its container */
+.gui-highlight-host {
+    position: relative;
+}
+
+.gui-highlight--widget {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    --hl-width: 2px;
+}
+
+/* === CATEGORY MARK IN THE SIDEBAR ================================================================================= */
+/* The category's highlight (Category.setHighlight) on its sidebar button: a ring around the icon, also in the folded
+   sidebar, and the label as a small tag (only in the open sidebar). --hl-rgb is set from JS. */
+.category-button--marked .category-button__icon {
+    border-radius: 5px;
+    outline: 2px solid rgba(var(--hl-rgb), 0.9);
+    outline-offset: 3px;  /* a gap between icon and ring */
+    box-shadow: 0 0 10px 4px rgba(var(--hl-rgb), 0.35);
+}
+
+.category-button--marked.pulse .category-button__icon {
+    animation: gui-highlight-pulse 2.4s ease-in-out infinite;
+}
+
+.category-button__tag {
+    flex: 0 0 auto;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(var(--hl-rgb, 230, 60, 60), 0.8);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    line-height: 14px;
+}
+
+/* Badge (Category.setBadge): next to the name in the open sidebar, at the corner of the icon in the folded one */
+.category-button__badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    margin-left: 6px;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.category-button__badge > svg {
+    width: 100%;
+    height: 100%;
+}
+
+:root.sidebar-collapsed #category_bar:not(.peek):not(:focus-within) .category-button__badge {
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 12px;
+    height: 12px;
+    margin: 0;
+    padding: 1px;
+    border-radius: 4px;
+    background: var(--t-panel, #1f2023);
+}
+
+/* Dimmed category button (Category.setDimmed), e.g. a robot that is not connected */
+.category-button--dimmed .category-button__icon,
+.category-button--dimmed .category-button__icon--graphic > svg,
+.category-button--dimmed .category-button__icon--graphic > img {
+    filter: grayscale(1); /* graphic icons keep their colours (filter: none !important on the slot): on the image */
+    opacity: 0.4;
+}
+
+.category-button--dimmed .category-button__text {
+    opacity: 0.5;
+    font-style: italic;
 }

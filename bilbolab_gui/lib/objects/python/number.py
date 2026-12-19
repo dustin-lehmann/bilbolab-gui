@@ -349,13 +349,16 @@ class SparklineNumberConfig(DigitalNumberWidgetConfig):
     sample_period: int = 250  # ms between two samples; history * sample_period is the time span shown
     sparkline_color: Any = None  # None: the theme's accent color
     sparkline_fill: bool = True  # shade the area under the trace
+    trace_min: Any = None  # bottom of the trace; None: min_value. Lets the trace zoom in (e.g. ±45°) while the
+    trace_max: Any = None  # top of the trace;    None: max_value.  number keeps a wider range (±180°)
     title_position: str = 'top'
 
 
 class SparklineNumber(DigitalNumberWidget):
     """
     A digital number with a small trace of its recent values behind it, for when the trend matters but a full
-    plot would be too much. The trace is scaled between `min_value` and `max_value`. Used like a
+    plot would be too much. The trace is scaled between `min_value` and `max_value`, or between `trace_min` and
+    `trace_max` when given (values outside are drawn at the edge; the number itself is not clamped by them). Used like a
     DigitalNumberWidget: set `.value` or bind it.
     """
     type = 'sparkline_number'

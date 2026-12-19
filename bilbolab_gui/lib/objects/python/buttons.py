@@ -37,8 +37,9 @@ class ButtonConfig(WidgetConfig):
     image_width: Any = None
     image_height: Any = None
     image_opacity: Any = None
+    instant_click: Any = None  # True: the click fires at once, without the 200 ms wait for a possible double click
 
-    _optional = WidgetConfig._optional + ('visible', 'text_position', 'icon', 'icon_size', 'top_icon', 'top_icon_alignment', 'top_icon_size', 'adjust_icon_size', 'image', 'image_width', 'image_height', 'image_opacity',)
+    _optional = WidgetConfig._optional + ('visible', 'text_position', 'icon', 'icon_size', 'top_icon', 'top_icon_alignment', 'top_icon_size', 'adjust_icon_size', 'image', 'image_width', 'image_height', 'image_opacity', 'instant_click',)
 
 
 class Button(Widget):
@@ -121,7 +122,7 @@ class MultiStateButtonConfig(WidgetConfig):
     text_color: Any = None
     states: Any = None
     state_index: Any = None
-    text: Any = None
+    text: Any = None  # shown instead of the state name when set (a transient state that has no dot)
     title: Any = None
     font_size: Any = None
     title_font_size: Any = None
@@ -253,10 +254,10 @@ class MultiStateButton(Widget):
                 for callback in self.callbacks.longClick:
                     callback(button=self, state=self.state, index=self.state_index)
             case 'indicatorClick':
-                index = message['data']['index']
-                # self.state_index = index % len(self.states)
+                # the dot that was clicked (the state is not changed here; the handler decides)
+                index = message['data']['index'] % len(self.states)
                 for callback in self.callbacks.indicatorClick:
-                    callback(button=self, state=self.state, index=self.state_index)
+                    callback(button=self, state=self.states[index], index=index)
 
     # ------------------------------------------------------------------------------------------------------------------
     def init(self, *args, **kwargs):

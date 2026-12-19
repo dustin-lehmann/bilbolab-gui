@@ -24,6 +24,28 @@ target.set_value(robot.target_speed)
 
 ![Plots](images/widgets-plots.jpg)
 
+## Scope: a realtime plot whose data the user picks
+
+`ScopeWidget` is a realtime plot with a toolbar and a data panel. The application registers named sources; in the
+browser the user ticks what to plot, sets a fixed or automatic y range per unit, picks the time window and can pause
+the view. Sources with the same unit share a y axis. Only selected sources are sampled.
+
+```python
+from bilbolab_gui.widgets import ScopeWidget
+
+scope = ScopeWidget('scope', title='Scope', window=10, rate=25, default=['baro_h'])
+scope.add_source('baro_h', lambda: robot.baro_height, name='Height', group='Barometer', unit='m',
+                 description='Barometer height above the start point')
+scope.add_sources([dict(id=f'motor{i}', getter=lambda i=i: robot.motor(i), name=f'Motor {i}', group='Motors',
+                        unit='%') for i in range(4)])   # several at once: one message to the browsers
+page.addWidget(scope, row=1, column=1, width=50, height=18)
+```
+
+A getter returns a number, or `None` when there is no data (a gap in the line, "no data" in the panel). `label`
+sets the legend text (default: `name`). From code: `scope.select([...])`, `scope.set_range('m', -0.5, 2)`.
+The selection is shared by all browsers; each browser also stores it in localStorage and applies it again when the
+application restarts with its default selection. "Reset" in the panel goes back to `default`.
+
 ## Line plot
 
 For a curve that is replaced as a whole, such as the result of an experiment:

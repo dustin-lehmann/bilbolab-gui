@@ -24,11 +24,25 @@ import {
     writeToLocalStorage
 } from './lib/helpers.js';
 import {Websocket} from './lib/websocket.js';
-import {customLogo, logoUrl} from './lib/branding.js';
+import {applyIcon, customLogo, logoUrl} from './lib/branding.js';
+import {createHighlightFrame, renderHighlight} from './lib/highlight.js';
 // your own widgets and 3D objects, if the front end was started or built with any (see vite.config.js)
 import 'virtual:bilbolab-gui-extensions';
 
 const GUI_WS_DEFAULT_PORT = 8100;
+
+// Settings sheet (gear at the bottom of the category bar); every choice is remembered in this browser
+const THEME_KEY = 'bilbolab_gui_theme';  // read by gui.html before the page is built
+const SUBCATEGORY_STYLE_KEY = 'bilbolab_gui_subcategories';
+const SUBCATEGORY_STYLES = ['tray', 'gaps', 'inset'];
+const GEAR_SVG = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" '
+    + 'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/>'
+    + '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 '
+    + '1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1'
+    + '-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 '
+    + '1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 '
+    + '4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 '
+    + '9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
 
 
 /* ================================================================================================================== */
@@ -299,13 +313,14 @@ export class GUI {
         });
         this.category_bar.addEventListener('pointerleave', () => {
             clearTimeout(sidebarPeekTimer);
+            if (this._settingsSheet) return;  // the settings sheet next to the bar keeps it open
             this.category_bar.classList.remove('peek');
         });
 
         // Collapse button: shrinks the bar to a rail of icons. While collapsed, hovering the rail shows the full
         // bar on top of the page, like vertical tabs in a browser. The state is remembered in this browser.
         const SIDEBAR_KEY = 'bilbolab_gui_sidebar_collapsed';
-        const setSidebarCollapsed = (collapsed) => {
+        const setSidebarCollapsed = this.setSidebarCollapsed = (collapsed) => {
             document.documentElement.classList.toggle('sidebar-collapsed', collapsed);
             this.category_bar_toggle.title = collapsed ? 'Keep the sidebar open' : 'Collapse the sidebar to icons';
             this.category_bar_toggle.setAttribute('aria-pressed', String(collapsed));
@@ -348,6 +363,21 @@ export class GUI {
 
         this.drawShortcutsContainer();
 
+        // ── SETTINGS (gear at the bottom of the category bar) ──────────────────
+        try {
+            const style = window.localStorage.getItem(SUBCATEGORY_STYLE_KEY);
+            document.documentElement.dataset.subcategories = SUBCATEGORY_STYLES.includes(style) ? style : 'tray';
+        } catch (e) {
+            document.documentElement.dataset.subcategories = 'tray';
+        }
+        this.settings_button = document.createElement('button');
+        this.settings_button.type = 'button';
+        this.settings_button.id = 'gui_settings_button';
+        this.settings_button.title = 'Settings';
+        this.settings_button.innerHTML = GEAR_SVG;
+        this.settings_button.addEventListener('click', () => this.toggleSettings());
+        this.category_bar.appendChild(this.settings_button);
+
         this.rootContainer.appendChild(this.category_bar);
 
 
@@ -355,6 +385,11 @@ export class GUI {
         this.content = document.createElement('main');
         this.content.id = 'content';
         this.rootContainer.appendChild(this.content);
+
+        // ── HIGHLIGHT FRAME (over the category area, see applyHighlight) ────────
+        this.highlight_frame = createHighlightFrame();
+        this.highlight_frame.id = 'category_highlight';
+        this.rootContainer.appendChild(this.highlight_frame);
 
         // ── FOOTER / TERMINAL ──────────────────────────────────────────────────
         this.bottombar = document.createElement('footer');
@@ -732,6 +767,7 @@ export class GUI {
     /* ===============================================================================================================*/
     addLogo() {
 
+        applyIcon();  // the browser tab icon given in Python, if any
         const logoLink = document.createElement('a')
         logoLink.className = 'logo_link'
         if (!customLogo()) {     // BILBOLab's logo links to the project; your own logo links nowhere
@@ -845,7 +881,14 @@ export class GUI {
             category.bottom_group.attach(this.bottom_category_container);
         }
 
+        this.applyHighlight(category.configuration.highlight || null);
         this.renderCategoryTree();
+    }
+
+    /* ===============================================================================================================*/
+    /** Frame over the category area (head bar, page tabs, content); pointer-events: none. null removes it. */
+    applyHighlight(highlight) {
+        renderHighlight(this.highlight_frame, highlight);
     }
 
 
@@ -861,6 +904,111 @@ export class GUI {
         category.setPage(page);
     }
 
+
+    /* ===============================================================================================================*/
+    /** Open or close the settings sheet next to the category bar: look, sidebar, sub-categories, grid cells. */
+    toggleSettings(open = !this._settingsSheet) {
+        const root = document.documentElement;
+        if (!open) {
+            if (!this._settingsSheet) return;
+            this._settingsSheet.remove();
+            this._settingsSheet = null;
+            this.category_bar.classList.remove('settings-open');
+            if (!this.category_bar.matches(':hover')) this.category_bar.classList.remove('peek');
+            document.removeEventListener('pointerdown', this._settingsOutside, true);
+            document.removeEventListener('keydown', this._settingsKey, true);
+            return;
+        }
+        if (this._settingsSheet) return;
+
+        const sheet = document.createElement('div');
+        sheet.className = 'gui-settings-sheet';
+        const title = document.createElement('div');
+        title.className = 'gui-settings-title';
+        title.textContent = 'Settings';
+        sheet.appendChild(title);
+
+        const store = (key, value) => {
+            try {
+                window.localStorage.setItem(key, value);
+            } catch (e) { /* storage unavailable: the choice holds until the page is reloaded */
+            }
+        };
+        const addRow = (label, options, current, onChoose, hint = '') => {
+            const row = document.createElement('div');
+            row.className = 'gui-settings-row';
+            const name = document.createElement('span');
+            name.className = 'gui-settings-label';
+            name.textContent = label;
+            if (hint) row.title = hint;
+            row.appendChild(name);
+            const group = document.createElement('div');
+            group.className = 'gui-settings-options';
+            for (const [value, text] of options) {
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.textContent = text;
+                option.classList.toggle('is-selected', value === current);
+                option.addEventListener('click', () => {
+                    onChoose(value);
+                    group.querySelectorAll('button').forEach(b => b.classList.toggle('is-selected', b === option));
+                    requestAnimationFrame(() => this._placeSettings());
+                });
+                group.appendChild(option);
+            }
+            row.appendChild(group);
+            sheet.appendChild(row);
+        };
+
+        const look = root.dataset.theme === 'modern' ? (root.dataset.scheme === 'light' ? 'light' : 'modern') : 'legacy';
+        addRow('Look', [['modern', 'Dark'], ['light', 'Light'], ['legacy', 'Classic']], look, (value) => {
+            root.dataset.theme = value === 'light' ? 'modern' : value;
+            if (value === 'light') root.dataset.scheme = 'light';
+            else delete root.dataset.scheme;
+            store(THEME_KEY, value);
+            window.dispatchEvent(new Event('resize'));  // plots and canvases pick up the new sizes and colours
+        });
+        addRow('Sidebar', [['open', 'Open'], ['icons', 'Icons']],
+            root.classList.contains('sidebar-collapsed') ? 'icons' : 'open', (value) => {
+                this.setSidebarCollapsed(value === 'icons');
+                window.dispatchEvent(new Event('resize'));
+                setTimeout(() => this._placeSettings(), 160);  // after the width transition
+            }, 'Icons: the bar shrinks to a rail of icons and opens while the pointer rests on it');
+        addRow('Sub-categories', [['tray', 'Tray'], ['gaps', 'Gaps'], ['inset', 'Inset']],
+            root.dataset.subcategories || 'tray', (value) => {
+                root.dataset.subcategories = value;
+                store(SUBCATEGORY_STYLE_KEY, value);
+            }, 'How sub-categories are set apart from their parent in the sidebar');
+        addRow('Grid cells', [['hidden', 'Hidden'], ['shown', 'Shown']],
+            document.body.classList.contains('show-grid') ? 'shown' : 'hidden', (value) => {
+                // on <body> like Alt+G: the CSS (:root[...] .show-grid .placeholder) needs it below <html>
+                document.body.classList.toggle('show-grid', value === 'shown');
+            }, 'Show the empty cells of the page grid (also Alt+G)');
+
+        // a child of the bar: the pointer on the sheet still counts as on the bar, so a peeking bar stays open
+        this.category_bar.appendChild(sheet);
+        this.category_bar.classList.add('settings-open');
+        this._settingsSheet = sheet;
+        this._placeSettings();
+
+        this._settingsOutside = (event) => {
+            if (!sheet.contains(event.target) && !this.settings_button.contains(event.target)) this.toggleSettings(false);
+        };
+        this._settingsKey = (event) => {
+            if (event.key === 'Escape') this.toggleSettings(false);
+        };
+        document.addEventListener('pointerdown', this._settingsOutside, true);
+        document.addEventListener('keydown', this._settingsKey, true);
+    }
+
+    /** Put the settings sheet right of the category bar, its bottom level with the gear. */
+    _placeSettings() {
+        if (!this._settingsSheet) return;
+        const bar = this.category_bar.getBoundingClientRect();
+        const button = this.settings_button.getBoundingClientRect();
+        this._settingsSheet.style.left = `${Math.round(bar.right + 8)}px`;
+        this._settingsSheet.style.bottom = `${Math.max(8, Math.round(window.innerHeight - button.bottom))}px`;
+    }
 
     /* ===============================================================================================================*/
     renderCategoryTree() {
@@ -933,6 +1081,16 @@ export class GUI {
         };
 
         build(Object.values(this.categories), 0);
+
+        // Group marks for the sub-category styles (tray / gaps / inset, see styles.css): a top-level item with shown
+        // children is a parent; the last item before the next top-level one closes its group
+        const items = [...container.children];
+        items.forEach((li, i) => {
+            const level = Number(li.dataset.level);
+            const nextLevel = i + 1 < items.length ? Number(items[i + 1].dataset.level) : 0;
+            li.classList.toggle('category-item--parent', level === 0 && nextLevel > 0);
+            li.classList.toggle('category-item--last', level > 0 && nextLevel === 0);
+        });
     }
 
 
@@ -1151,6 +1309,11 @@ export class GUI {
                 } catch (e) { /* storage full or disabled: the popups show the built-in content only */ }
             }
 
+            // Browser tab title
+            if (config.options && config.options.title) {
+                document.title = config.options.title;
+            }
+
             // Handle emergency stop option
             if (config.options && config.options.enable_emergency_stop === false) {
                 this._enableEmergencyStop = false;
@@ -1314,6 +1477,15 @@ export class GUI {
     }
 
     /* ===============================================================================================================*/
+    /* The layout editor (python -m bilbolab_gui.design edit): Python sends the layout, the editor shows it. Its code
+       is only loaded when this is called. */
+    design(state) {
+        import('./lib/designer/designer.js')
+            .then((module) => module.getDesigner(this).update(state))
+            .catch((error) => console.error('The layout editor could not be loaded:', error));
+    }
+
+    /* ===============================================================================================================*/
     callFunction(function_name, args, spread_args = true) {
         const fn = this[function_name];
 
@@ -1353,8 +1525,51 @@ export class GUI {
             return
         }
 
+        if (parent === this) {
+            // a category added to the GUI itself while the page is open
+            if (data.type === 'category' && data.config) {
+                const definition = data.config;
+                this.addCategory(new Category(definition.id, definition.config, definition.pages,
+                    definition.categories, definition.headbar || {}, definition.bottom_group || null));
+            } else {
+                console.warn(`Cannot add an object of type "${data.type}" to the GUI itself`);
+            }
+            return;
+        }
+
         console.log('Received add message:', data);
         parent.handleAddMessage(data);
+    }
+
+    /* ===============================================================================================================*/
+    /* Remove a category of the GUI itself (not a sub-category) while the page is open */
+    _removeTopLevelCategory(category_id) {
+        const category = this.categories[category_id];
+        if (!category) {
+            console.warn(`Received remove message for unknown category "${category_id}"`);
+            return;
+        }
+        delete this.categories[category_id];
+
+        const dropPages = (c) => {
+            Object.values(c.pages || {}).forEach(page => page.grid && page.grid.remove());
+            Object.values(c.categories || {}).forEach(dropPages);
+        };
+        dropPages(category);
+
+        const active = this.category;
+        if (active && (active === category || String(active.id).startsWith(`${category.id}/`))) {
+            this.category = null;
+            this.page_bar.innerHTML = '';
+            this.category_head_bar.innerHTML = '';
+            this.bottom_category_container.innerHTML = '';
+            const next = Object.values(this.categories)[0];
+            if (next) {
+                this.setCategory(next);
+                return;
+            }
+        }
+        this.renderCategoryTree();
     }
 
     /* ===============================================================================================================*/
@@ -1388,6 +1603,10 @@ export class GUI {
         const parent = this.getObjectByUID(data.parent);
         if (!parent) {
             console.warn(`Received remove message for unknown parent "${data.parent}"`);
+            return;
+        }
+        if (parent === this) {
+            if (data.type === 'category') this._removeTopLevelCategory(data.id);
             return;
         }
         parent.handleRemoveMessage(data);
@@ -1477,8 +1696,11 @@ export class GUI {
         // 3) blink indicator for this incoming message
         this._maybeBlink();
 
-        // 4) immediately update the display
-        this._updateMessageRate();
+        // 4) update the display, at most 4 times per second (hundreds of messages arrive per second)
+        if (now - (this._lastRateUpdate ?? 0) >= 250) {
+            this._lastRateUpdate = now;
+            this._updateMessageRate();
+        }
 
         // 5) (re)start a timeout that, once your window has passed
         //    with no new messages, will re-compute & zero out the rate

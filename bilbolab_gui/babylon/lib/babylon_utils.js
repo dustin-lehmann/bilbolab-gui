@@ -22,7 +22,9 @@ export class Scene {
         this.scene.useRightHandedSystem = true;
 
         if (!this.engineIsShared) {
-            this.engine.runRenderLoop(() => this.scene.render());
+            this.engine.runRenderLoop(() => {
+                if (this.canvas.clientWidth) this.scene.render();  // not while on a hidden page
+            });
             window.addEventListener("resize", () => this.engine.resize());
         }
     }

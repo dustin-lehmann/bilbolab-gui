@@ -363,6 +363,8 @@ class Folder:
         :param kwargs: options of the folder button (color, ...) and of the first page (rows, columns, ...)
         """
         self.id = folder_id
+        # the grid options belong to the first page, everything else to the button
+        page_options = {k: kwargs.pop(k) for k in ('rows', 'columns', 'gap', 'fill_empty_cells') if k in kwargs}
         self.button = self._createButton(**kwargs)
 
         self.config = {}
@@ -372,7 +374,7 @@ class Folder:
         self.pages = {}
         self.folders = {}
 
-        self.addPage(FolderPage(page_id='page1', **kwargs))
+        self.addPage(FolderPage(page_id='page1', **page_options, **kwargs))
 
         self.logger = Logger(f"Folder {self.uid}", level="DEBUG")
 

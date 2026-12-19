@@ -1,9 +1,9 @@
 import {ButtonWidget} from './objects/js/buttons.js';
 import {ContextMenuItem} from './objects/contextmenu.js';
-import {Widget} from './objects/objects.js';
+import {Widget, applyHeldConfigs} from './objects/objects.js';
 import {WidgetGroup} from './objects/group.js';
 import {activeGUI} from './globals.js';
-import {Callbacks, isObject, splitPath, writeToLocalStorage} from './helpers.js';
+import {Callbacks, getColor, isObject, splitPath, writeToLocalStorage} from './helpers.js';
 import {Page} from './page.js';
 
 
@@ -34,6 +34,14 @@ export function setCategoryIcon(slot, icon) {
         slot.textContent = icon;
     }
 }
+
+/** Built-in badge icons for CategoryButton.setBadge (line drawings in the text colour) */
+const BADGE_ICONS = {
+    gamepad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+        + 'stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.32 5H6.68a4 4 0 0 '
+        + '0-3.978 3.59l-.9 8.06A2.5 2.5 0 0 0 4.29 19.5c1 0 1.9-.6 2.3-1.5l.9-2h9l.9 2c.4.9 1.3 1.5 2.3 1.5a2.5 '
+        + '2.5 0 0 0 2.49-2.85l-.9-8.06A4 4 0 0 0 17.32 5z"/></svg>',
+};
 
 export class CategoryButton extends Widget {
     constructor(id, category, data = {}) {
@@ -105,7 +113,6 @@ export class CategoryButton extends Widget {
 
     /** fires the usual Category.setCategory */
     onClick() {
-        console.log('CategoryButton clicked');
         this.callbacks.get('click').call(this.category);
         activeGUI.setCategory(this.category.id);
         // Save the first page into local storage
@@ -116,6 +123,61 @@ export class CategoryButton extends Widget {
         } else {
             console.warn(`Category "${this.category.id}" has no pages to select.`);
         }
+        // tell Python (category.callbacks.click)
+        this.category.callbacks.get('event').call({id: this.category.id, event: 'click'});
+    }
+
+    /** The category's highlight on its sidebar button: a ring around the icon (also in the folded sidebar) and the
+     * label as a small tag next to the name. null removes it. */
+    setHighlight(highlight) {
+        const on = !!(highlight && highlight.color && highlight.sidebar !== false);
+        this.element.classList.toggle('category-button--marked', on);
+        this.element.classList.toggle('pulse', on && !!highlight.pulse);
+        if (!on) {
+            if (this.tagSlot) this.tagSlot.style.display = 'none';
+            return;
+        }
+        const color = highlight.color.slice(0, 3);
+        const scale = color.some(v => v > 1) ? 1 : 255;
+        this.element.style.setProperty('--hl-rgb', color.map(v => Math.round(v * scale)).join(', '));
+        if (!this.tagSlot) {
+            this.tagSlot = document.createElement('span');
+            this.tagSlot.className = 'category-button__tag';
+            this.element.insertBefore(this.tagSlot, this.topSlot || null);
+        }
+        this.tagSlot.textContent = highlight.label || '';
+        this.tagSlot.style.display = highlight.label ? '' : 'none';
+    }
+
+    /** Dimmed button (e.g. a robot that is not connected): grey icon, muted name; still clickable.
+     * dimmed = {on, tooltip} or null. */
+    setDimmed(dimmed) {
+        const on = !!(dimmed && dimmed.on);
+        this.element.classList.toggle('category-button--dimmed', on);
+        if (on && dimmed.tooltip) this.element.title = dimmed.tooltip;
+        else if (this.element.title && this._dimTooltip) this.element.removeAttribute('title');
+        this._dimTooltip = on && !!dimmed.tooltip;
+    }
+
+    /** A small badge on the sidebar button: next to the name in the open sidebar, at the corner of the icon in the
+     * folded one. badge = {icon, color, tooltip} or null; icon: a built-in name (BADGE_ICONS, e.g. 'gamepad'),
+     * an <svg> string or short text. */
+    setBadge(badge) {
+        if (!badge || !badge.icon) {
+            if (this.badgeSlot) this.badgeSlot.style.display = 'none';
+            return;
+        }
+        if (!this.badgeSlot) {
+            this.badgeSlot = document.createElement('span');
+            this.badgeSlot.className = 'category-button__badge';
+            this.element.insertBefore(this.badgeSlot, this.topSlot || null);
+        }
+        const icon = BADGE_ICONS[badge.icon] ?? badge.icon;
+        if (String(icon).trim().startsWith('<svg')) this.badgeSlot.innerHTML = icon;
+        else this.badgeSlot.textContent = icon;
+        this.badgeSlot.style.color = badge.color ? getColor(badge.color) : '';
+        this.badgeSlot.title = badge.tooltip || '';
+        this.badgeSlot.style.display = '';
     }
 
     /** if you ever need to update name / icon at runtime */
@@ -151,6 +213,11 @@ export class CategoryButton extends Widget {
 class CategoryHeadbar extends WidgetGroup {
     constructor(id, payload = {}) {
         super(id, payload);
+    }
+
+    /** The category shows the head bar's element without its container (buildCategory), so the frame goes there */
+    highlightHost() {
+        return this.element;
     }
 }
 
@@ -221,6 +288,9 @@ export class Category {
 
         // main button for this category
         this.button = this._generateButton();
+        if (this.configuration.highlight) this.button.setHighlight(this.configuration.highlight);
+        if (this.configuration.badge) this.button.setBadge(this.configuration.badge);
+        if (this.configuration.dimmed) this.button.setDimmed(this.configuration.dimmed);
 
         // slots for page-buttons
         this.page_buttons = {};
@@ -316,6 +386,32 @@ export class Category {
     /* -------------------------------------------------------------------------------------------------------------- */
     update(data) {
         console.warn('Category update is not yet implemented.');
+    }
+
+    /* -------------------------------------------------------------------------------------------------------------- */
+    /** Messages addressed to the category (from Python): only function calls, e.g. setHighlight */
+    onMessage(message) {
+        if (message.type !== 'function') return;
+        const args = Array.isArray(message.args) ? message.args : [message.args];
+        if (message.function_name === 'setHighlight') this.setHighlight(args[0] ?? null);
+        if (message.function_name === 'setBadge') {
+            this.configuration.badge = args[0] ?? null;
+            this.button?.setBadge(this.configuration.badge);
+        }
+        if (message.function_name === 'setDimmed') {
+            this.configuration.dimmed = args[0] ?? null;
+            this.button?.setDimmed(this.configuration.dimmed);
+        }
+    }
+
+    /** Frame around the category's area while it is shown: {color, label, pulse, width} or null */
+    setHighlight(highlight) {
+        this.configuration.highlight = highlight;
+        this.button?.setHighlight(highlight);  // ring around the icon in the sidebar
+        const gui = this.getGUI();
+        if (gui && gui.category === this && typeof gui.applyHighlight === 'function') {
+            gui.applyHighlight(highlight);
+        }
     }
 
     /* -------------------------------------------------------------------------------------------------------------- */
@@ -636,6 +732,7 @@ export class Category {
 
         page.grid.style.display = 'grid';
         page.button.select();
+        applyHeldConfigs();  // what changed on this page while it was hidden
         window.dispatchEvent(new Event('resize'));
         this.page = page;
 

@@ -1993,34 +1993,32 @@
         inset 0 -2px 0 rgba(255, 200, 80, 0.95);
 }
 
-/* Group outline using --table-group-color (set inline from JS) */
-.tableWidget .table tbody tr.tableGroup--colored.tableGroup--in td {
-    box-shadow:
-        inset 2px 0 0 var(--table-group-color, transparent),
-        inset -2px 0 0 var(--table-group-color, transparent);
+/* Group outline using --table-group-color (set inline from JS): one frame around the whole group. Left line only
+   on the first cell of a row, right line only on the last one, top on the first row, bottom on the last row
+   (drawn on every cell, it put two lines between all columns). The shadows are combined in one box-shadow per
+   cell, from these variables. */
+.tableWidget .table tbody tr.tableGroup--colored td {
+    --tg-l: 0 0 0 transparent;
+    --tg-r: 0 0 0 transparent;
+    --tg-t: 0 0 0 transparent;
+    --tg-b: 0 0 0 transparent;
+    box-shadow: var(--tg-l), var(--tg-r), var(--tg-t), var(--tg-b);
+}
+
+.tableWidget .table tbody tr.tableGroup--colored td:first-child {
+    --tg-l: inset 2px 0 0 var(--table-group-color, transparent);
+}
+
+.tableWidget .table tbody tr.tableGroup--colored td:last-child {
+    --tg-r: inset -2px 0 0 var(--table-group-color, transparent);
 }
 
 .tableWidget .table tbody tr.tableGroup--colored.tableGroup--first td {
-    box-shadow:
-        inset 2px 0 0 var(--table-group-color, transparent),
-        inset -2px 0 0 var(--table-group-color, transparent),
-        inset 0 2px 0 var(--table-group-color, transparent);
+    --tg-t: inset 0 2px 0 var(--table-group-color, transparent);
 }
 
 .tableWidget .table tbody tr.tableGroup--colored.tableGroup--last td {
-    box-shadow:
-        inset 2px 0 0 var(--table-group-color, transparent),
-        inset -2px 0 0 var(--table-group-color, transparent),
-        inset 0 -2px 0 var(--table-group-color, transparent);
-}
-
-/* If group is both first and last (collapsed or empty), draw full box */
-.tableWidget .table tbody tr.tableGroup--colored.tableGroup--first.tableGroup--last td {
-    box-shadow:
-        inset 2px 0 0 var(--table-group-color, transparent),
-        inset -2px 0 0 var(--table-group-color, transparent),
-        inset 0 2px 0 var(--table-group-color, transparent),
-        inset 0 -2px 0 var(--table-group-color, transparent);
+    --tg-b: inset 0 -2px 0 var(--table-group-color, transparent);
 }
 
 /* Group title row look */
@@ -3940,7 +3938,7 @@
 
 
 .dim {
-    opacity: 0.1;
+    opacity: var(--dim-opacity, 0.1);
 }
 
 

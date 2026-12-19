@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import base64
 import json
+import atexit
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -18,12 +20,23 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 class Browser:
     def __init__(self, width=1440, height=900, port=9334):
         self.width, self.height = width, height
+        self.ws = None
+        self._closed = False
         self.profile = tempfile.mkdtemp(prefix='bilbolab-gui-chrome-')
         self.process = subprocess.Popen(
             [os.environ.get('CHROME', CHROME), '--headless=new', f'--remote-debugging-port={port}',
              f'--window-size={width},{height}', '--hide-scrollbars', '--force-device-scale-factor=1',
              f'--user-data-dir={self.profile}', '--no-first-run', '--mute-audio', 'about:blank'],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        # a script that ends or fails without calling close() must not leave Chrome or its profile behind
+        atexit.register(self.close)
+        try:
+            self._connect(width, height, port)
+        except BaseException:
+            self.close()
+            raise
+
+    def _connect(self, width, height, port):
         tabs = None
         for _ in range(100):
             try:
@@ -103,12 +116,38 @@ class Browser:
                       windowsVirtualKeyCode={'Enter': 13, 'Escape': 27, 'Tab': 9}.get(key, 0))
 
     def close(self):
-        try:
-            self.ws.close()
-        finally:
-            # Chrome starts helper processes; end the whole group, so none of them outlives the script
+        if self._closed:
+            return
+        self._closed = True
+        # Ask Chrome to quit by itself first: only then does it remove its own temporary files
+        # (a killed Chrome leaves a copy of its app bundle in the system temp area on every start)
+        if self.ws is not None:
             try:
-                os.killpg(self.process.pid, signal.SIGTERM)
-                self.process.wait(timeout=5)
+                self.ws.settimeout(2)
+                self.send('Browser.close')
             except Exception:
-                self.process.kill()
+                pass
+            try:
+                self.ws.close()
+            except Exception:
+                pass
+        try:
+            self.process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass
+        # Chrome starts helper processes; end the whole group, so none of them outlives the script
+        for sig in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(self.process.pid, sig)
+                self.process.wait(timeout=5)
+            except ProcessLookupError:
+                break
+            except Exception:
+                continue
+        shutil.rmtree(self.profile, ignore_errors=True)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()

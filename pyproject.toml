@@ -27,6 +27,7 @@ dependencies = [
     "dacite",
     "psutil",
     "pillow",
+    "pyyaml",
 ]
 
 [project.optional-dependencies]

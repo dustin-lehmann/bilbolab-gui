@@ -37,6 +37,7 @@ from bilbolab_gui.lib.objects.config import WidgetConfig
 from bilbolab_gui.utils.callbacks import callback_definition, CallbackContainer
 # plots, map and 3D have their own modules as well
 from bilbolab_gui.lib.plot.realtime.rt_plot import RT_Plot_Widget
+from bilbolab_gui.lib.plot.realtime.scope import ScopeWidget, ScopeSource
 from bilbolab_gui.lib.plot.lineplot.lineplot_widget import LinePlotWidget
 from bilbolab_gui.lib.map.map import MapWidget
 from bilbolab_gui.lib.objects.python.babylon_widget import BabylonWidget

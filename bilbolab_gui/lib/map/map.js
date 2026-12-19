@@ -1656,7 +1656,7 @@ export class Map {
             if (elapsed >= this._frameInterval) {
                 // catch up in case of long frames
                 this._lastTs = ts - (elapsed % this._frameInterval);
-                this.drawMap();
+                if (this.map_container.clientWidth) this.drawMap();  // not while on a hidden page
             }
             this._rafId = requestAnimationFrame(tick);
         };

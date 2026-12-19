@@ -23,12 +23,14 @@ from bilbolab_gui.utils.dataclass_utils import asdict_optimized, from_dict_auto
 from bilbolab_gui.utils.time import delayed_execution
 from bilbolab_gui.utils.websockets import WebsocketServer, WebsocketClient, WebsocketServerClient
 from bilbolab_gui.settings import WS_PORT_DESKTOP, PORT_JS_APP, WS_PORT_MOBILE
+from bilbolab_gui.utils.network.announce import GUIAnnouncer
 from bilbolab_gui.lib.cli_terminal.cli_terminal import CLI_Terminal
 from bilbolab_gui.lib.messages import RemoveMessage, RemoveMessageData, AddMessage, AddMessageData, \
     HandshakeMessage, RequestMessage, RequestMessageData, ResponseMessage
 from bilbolab_gui.lib.objects.objects import Widget_Group, Widget, UpdateMessage, \
     FunctionMessage, ObjectMessage, as_widget, Widget_GroupConfig
 from bilbolab_gui.lib.objects import grid
+from bilbolab_gui.lib.highlight import highlight_payload
 from bilbolab_gui.lib.objects.python.callout import CalloutHandler
 from bilbolab_gui.lib.objects.python.indicators import BatteryIndicatorWidget, NetworkIndicator, \
     JoystickIndicator, ConnectionIndicator
@@ -62,6 +64,7 @@ class CategoryHeadbar(Widget_Group):
 # ----------------------------------------------------------------------------------------------------------------------
 @callback_definition
 class Category_Callbacks:
+    click: CallbackContainer  # the category's button in the sidebar was clicked
     update: CallbackContainer
     add: CallbackContainer
     remove: CallbackContainer
@@ -77,6 +80,9 @@ class Category_Configuration:
     max_pages: int = 10
     collapsed: bool = False
     icon: str = '📁'  # emoji/text, image path or URL (.png/.jpg/.svg, data:image), or inline '<svg ...>' markup
+    highlight: dict | None = None  # frame around the category's pages, see Category.setHighlight
+    badge: dict | None = None  # small icon on the sidebar button, see Category.setBadge
+    dimmed: dict | None = None  # dimmed sidebar button, see Category.setDimmed
 
 
 # ----------------------------------------------------------------------------------------------------------------------
@@ -289,6 +295,54 @@ class Category:
         category.onDelete()
 
     # ------------------------------------------------------------------------------------------------------------------
+    def setHighlight(self, color=None, label: str = '', pulse: bool = False, width: int = 2,
+                     strength: float = 1.0, sidebar: bool = True):
+        """
+        Frame the category's area (head bar, page tabs, pages) in a colour while this category is shown, e.g. red
+        while a robot is armed. ``color=None`` removes it. ``label``: small tag at the top edge ('ARMED');
+        ``pulse``: the glow breathes slowly; ``width``: line width in px. The frame never blocks clicks.
+        ``sidebar``: also mark the category's sidebar button (ring around the icon, also in the folded sidebar;
+        the label next to the name), visible whichever category is shown.
+        """
+        highlight = highlight_payload(color, label, pulse, width, strength)
+        if highlight is not None:
+            highlight['sidebar'] = bool(sidebar)
+        if highlight == self.configuration.get('highlight'):
+            return
+        self.configuration['highlight'] = highlight
+        self.sendMessage(ObjectMessage(id=self.uid, data=FunctionMessage(function_name='setHighlight',
+                                                                         args=[highlight], spread_args=True)))
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def setDimmed(self, dimmed: bool = True, tooltip: str = ''):
+        """
+        Show the category's sidebar button dimmed (grey icon, muted name), e.g. while its robot is not connected.
+        The button stays clickable. ``tooltip`` explains it on hover (e.g. 'not connected').
+        """
+        value = {'on': True, 'tooltip': tooltip} if dimmed else None
+        if value == self.configuration.get('dimmed'):
+            return
+        self.configuration['dimmed'] = value
+        self.sendMessage(ObjectMessage(id=self.uid, data=FunctionMessage(function_name='setDimmed',
+                                                                         args=[value], spread_args=True)))
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def setBadge(self, icon: str | None = None, color=None, tooltip: str = ''):
+        """
+        A small badge on the category's sidebar button: next to the name in the open sidebar, at the corner of the
+        icon in the folded one, e.g. ``setBadge('gamepad', color=[0.25, 0.55, 1.0], tooltip='Joystick')`` while a
+        joystick controls the robot. ``icon``: a built-in icon ('gamepad'), an <svg> string or short text;
+        None removes the badge.
+        """
+        badge = None if icon is None else {'icon': icon, 'color': list(color) if color is not None else None,
+                                           'tooltip': tooltip}
+        if badge == self.configuration.get('badge'):
+            return
+        self.configuration['badge'] = badge
+        self.sendMessage(ObjectMessage(id=self.uid, data=FunctionMessage(function_name='setBadge',
+                                                                         args=[badge], spread_args=True)))
+
+    # ------------------------------------------------------------------------------------------------------------------
     def update(self):
         message = {
             'type': 'update',
@@ -307,6 +361,9 @@ class Category:
             color=rgb_to_hex(self.configuration.get('color', [60, 60, 60, 1])),
             max_pages=self.configuration.get('max_pages', 10),
             collapsed=self.configuration.get('collapsed', False),
+            highlight=self.configuration.get('highlight'),
+            badge=self.configuration.get('badge'),
+            dimmed=self.configuration.get('dimmed'),
         )
         return configuration
 
@@ -327,6 +384,11 @@ class Category:
     def onMessage(self, message, sender=None):
         self.logger.debug(f"Received message: {message}")
         object_path = message['id']
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def onEvent(self, message, sender=None):
+        if isinstance(message, dict) and message.get('event') == 'click':
+            self.callbacks.click.call()
 
     # ------------------------------------------------------------------------------------------------------------------
     def onDelete(self):
@@ -997,6 +1059,8 @@ class GUISettings:
     columns: int = 50
     max_pages: int = 10
     logo_path: str = ''
+    icon_path: str = ''  # browser tab icon (PNG, SVG, ...); default BILBO's
+    title: str = ''  # browser tab title; default 'BILBOLab'
     name: str = None
     enable_emergency_stop: bool = True
     enable_terminal: bool = True
@@ -1007,6 +1071,7 @@ class GUISettings:
     message_rate_warning: int = 200
     category_bottom_group_size: list | None = None
     category_bottom_width: float = 0.4
+    announce: bool = True  # tell the local network about this GUI (UDP broadcast; utils/network/announce.py)
 
 
 @dataclasses.dataclass
@@ -1105,6 +1170,7 @@ class GUI:
         self.server.logger.switchLoggingLevel('INFO', 'DEBUG')
 
         self.client = None
+        self.announcer: GUIAnnouncer | None = None
 
         self.logger = Logger(f'GUI: {self.id}', 'INFO')
 
@@ -1148,6 +1214,20 @@ class GUI:
         return f"{self.id}"
 
     # ------------------------------------------------------------------------------------------------------------------
+    @property
+    def ui(self):
+        """The widgets by their ids: `gui.ui.start`, `gui.ui.demo.home.start` (see bilbolab_gui.design)."""
+        from bilbolab_gui.design import UI
+        return UI(self)
+
+    # ------------------------------------------------------------------------------------------------------------------
+    @classmethod
+    def load(cls, path: str, context=None, **gui_arguments) -> GUI:
+        """Build the GUI a layout file describes (see bilbolab_gui.design)."""
+        from bilbolab_gui.design import load
+        return load(path, context=context, **gui_arguments)
+
+    # ------------------------------------------------------------------------------------------------------------------
     def getGUI(self):
         return self
 
@@ -1176,6 +1256,8 @@ class GUI:
             return
         self._closed = True
         self.logger.debug("Closing GUI")
+        if self.announcer is not None:
+            self.announcer.stop()
         self.server.stop()
         if self.js_process is not None:
             self.js_process.terminate()
@@ -1227,9 +1309,13 @@ class GUI:
             'WS_PORT_APP': str(WS_PORT_MOBILE),
             'WS_HOST': self.server.host,
         }, print_link=False, frontend=self.frontend, extensions=self.frontend_extensions,
-            logo=self.settings.logo_path or None)
+            logo=self.settings.logo_path or None, icon=self.settings.icon_path or None)
 
         self.logger.important(f"Access GUI at http://{self.server.host}:{self.js_app_port}/gui")
+        if self.settings.announce:
+            self.announcer = GUIAnnouncer(self.id, self.settings.title or self.settings.name, self.server.host,
+                                          self.js_app_port)
+            self.announcer.start()
 
     # ------------------------------------------------------------------------------------------------------------------
     def addCategory(self, category: Category):
@@ -1656,6 +1742,9 @@ class GUI:
     def _connectFrontend(self, client: WebsocketServerClient):
         self.frontends.append(client)
         self._initializeFrontend(client)
+        editor = getattr(self, '_design_editor', None)
+        if editor is not None:
+            editor.sendState(client=client, catalog=True)
         self.logger.debug(f"New frontend connected: {client.address}:{client.port} ({len(self.frontends)})")
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -1721,6 +1810,12 @@ class GUI:
 
             case 'emergency_stop':
                 self.callbacks.emergency_stop.call()
+
+            case 'design':
+                # the layout editor in the browser (bilbolab_gui.designer)
+                editor = getattr(self, '_design_editor', None)
+                if editor is not None:
+                    editor.handle(data, sender=sender)
 
             case 'file_picker_response':
                 # Handle file picker response from frontend

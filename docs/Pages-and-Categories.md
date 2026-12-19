@@ -141,6 +141,24 @@ robots.bottom_group.addWidget(stop_all, row=1, column=1, width=4, height=2)
 `category_bottom_width` (default `0.4`) sets the share of the bar this area takes. Categories without a
 bottom area leave it empty.
 
+## Highlighting a part of the GUI
+
+A coloured frame with a soft inner glow draws the eye to something that is live, e.g. red while a robot is armed.
+It works on a whole category (head bar, page tabs and pages, while that category is shown) and on any widget or
+group, with the same look and the same arguments. It never blocks the mouse.
+
+```python
+category.setHighlight([0.9, 0.2, 0.2], label='ARMED')      # whole category
+group.setHighlight([0.2, 0.6, 1.0])                          # one group (or any widget)
+button.setHighlight([1.0, 0.6, 0.1], pulse=True, width=3)    # breathing glow, thicker line
+category.setHighlight(None)                                  # off
+```
+
+`label` puts a small tag on the top edge, `pulse` lets the glow breathe slowly, `width` is the line in px, `strength` (0..1) how strong line and glow are
+(0.4 gives a light tint). The
+highlight is part of the object's state: a browser that connects later shows it too. Calling it with the same
+values again sends nothing, so it can be set from an update loop.
+
 ## The emergency button
 
 The button in the lower right corner is there so that anyone at the screen can stop the robots with one
@@ -175,6 +193,9 @@ All of them go into `GUI(..., options={...})`. Two more arguments of `GUI` choos
 | Option | Default | Meaning |
 |---|---|---|
 | `logo_path` | `''` | an image file (PNG, JPG, SVG) shown instead of BILBOLab's logo, see [Your own widgets](Your-Own-Widgets.md#your-own-logo) |
+| `icon_path` | `''` | an image file (PNG, SVG, ...) for the browser tab instead of BILBO's icon |
+| `title` | `''` | the browser tab title instead of BILBOLab |
+| `announce` | `True` | announce the GUI in the local network (UDP broadcast, port 8396), so the Mac app (`tools/macos-app`) finds it |
 | `rows`, `columns` | `18`, `50` | grid of the pages that do not set their own `grid_size` |
 | `enable_emergency_stop` | `True` | show the emergency button |
 | `enable_terminal` | `True` | show the terminal |
@@ -185,3 +206,17 @@ All of them go into `GUI(..., options={...})`. Two more arguments of `GUI` choos
 | `allow_multiple_instances` | `False` | `False`: a second browser window on the same computer asks which window to use |
 | `show_message_rate` | `True` | show the messages per second in the top right corner |
 | `message_rate_warning` | `200` | from this many messages per second the number turns into a warning |
+
+## Hidden pages
+
+A widget on a page that is not shown does not apply `updateConfig(...)` at once: the browser keeps the latest
+configuration and applies it when the page is shown. Values (`widget.value = ...`) and function calls are applied
+at once. Plots, the map and the 3D view do not draw while hidden; plots keep collecting their data.
+
+## Click on a category
+
+`category.callbacks.click` is called when the category's button in the sidebar is clicked:
+
+```python
+robots.callbacks.click.register(lambda *args, **kwargs: print('Robots opened'))
+```

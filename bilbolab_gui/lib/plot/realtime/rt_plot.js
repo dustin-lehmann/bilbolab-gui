@@ -56,15 +56,31 @@ const forceMajorTicks = {
     },
 };
 
+/** Length of the piece of line from point a to point b as Chart.js draws it (straight, stepped or a Bézier curve). */
+function segmentLength(a, b, stepped) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    if (stepped) return Math.abs(dx) + Math.abs(dy);
+    if (!Number.isFinite(a.cp2x) || !Number.isFinite(b.cp1x)) return Math.hypot(dx, dy);
+    let length = 0, px = a.x, py = a.y;
+    for (let k = 1; k <= 12; k++) {
+        const t = k / 12, u = 1 - t;
+        const x = u * u * u * a.x + 3 * u * u * t * a.cp2x + 3 * u * t * t * b.cp1x + t * t * t * b.x;
+        const y = u * u * u * a.y + 3 * u * u * t * a.cp2y + 3 * u * t * t * b.cp1y + t * t * t * b.y;
+        length += Math.hypot(x - px, y - py);
+        px = x;
+        py = y;
+    }
+    return length;
+}
+
 /**
- * Keeps the dashes of dashed lines still.
+ * Keeps the dashes of dashed lines on the line: they scroll with the data as if painted on it.
  *
- * The canvas starts a dash pattern at the first point it draws. In a scrolling plot that point moves with the data
- * and is replaced whenever an old sample leaves the view, so the dashes would crawl and jump along the line.
- * This plugin sets the dash offset on every draw so that the pattern is fixed on the screen along horizontal runs:
- * a flat dashed line (a target, a limit) shows dashes that do not move at all while the data scrolls under them.
- * Steps and slopes add path length; that extra length is carried along when their points leave the view, so the
- * pattern does not jump then either.
+ * The canvas starts a dash pattern at the first point it draws. In a scrolling plot that point is replaced whenever
+ * an old sample leaves the view, so the dashes would crawl and jump along the line. This plugin remembers for every
+ * sample its distance along the line from a fixed origin and starts the pattern there, so every dash stays at its
+ * place on the curve. Chart.js picks the first drawn point anew only on its periodic updates, and may step forwards
+ * several samples at once or even back; the remembered distances cover all of that.
  */
 const steadyDashes = {
     id: "steadyDashes",
@@ -78,34 +94,37 @@ const steadyDashes = {
         if (!(period > 0)) return;
 
         const points = meta.data || [];
-        const start = (meta.controller && meta.controller._drawStart) || 0;
         const raw = dataset.data || [];
-        if (start >= points.length || !raw[start]) return;
-        const first = raw[start].x;
+        const controller = meta.controller;
+        const start = (controller && controller._drawStart) || 0;
+        const end = Math.min(points.length, raw.length,
+            controller && controller._drawCount ? start + controller._drawCount : points.length);
+        if (start >= end || !raw[start]) return;
 
-        // excess: path length minus horizontal distance of everything that has left on the left side
-        const state = meta._steadyDashes || (meta._steadyDashes = {first: null, excess: 0, extras: new Map()});
-        if (state.first !== null && first !== state.first) {
-            const gone = state.extras.get(first);
-            state.excess = gone === undefined ? 0 : (state.excess + gone) % period;
-        }
-        state.first = first;
-
-        // the same excess from the first drawn point to each of the next ones, in pixels
-        state.extras = new Map();
+        // distance along the line from the first drawn point, then shifted so that samples seen before keep theirs
+        const state = meta._steadyDashes || (meta._steadyDashes = {distance: new Map()});
         const stepped = !!dataset.stepped;
-        let extra = 0;
-        const last = Math.min(points.length, raw.length, start + 80);
-        for (let i = start; i < last; i++) {
-            if (i > start) {
-                const dx = points[i].x - points[i - 1].x, dy = points[i].y - points[i - 1].y;
-                extra += (stepped ? Math.abs(dx) + Math.abs(dy) : Math.hypot(dx, dy)) - dx;
-            }
-            if (Number.isFinite(extra)) state.extras.set(raw[i].x, extra);
+        const relative = [0];
+        for (let i = start + 1; i < end; i++) {
+            const step = segmentLength(points[i - 1], points[i], stepped);
+            relative.push(relative[relative.length - 1] + (Number.isFinite(step) ? step : 0));
         }
+        let origin = 0;
+        for (let i = start; i < end; i++) {
+            const known = state.distance.get(raw[i].x);
+            if (known !== undefined) {
+                origin = known - relative[i - start];
+                break;
+            }
+        }
+        // kept small so that the numbers do not grow over a long run
+        origin %= period;
+        const distance = new Map();
+        for (let i = start; i < end; i++) distance.set(raw[i].x, origin + relative[i - start]);
+        state.distance = distance;
 
         const base = dataset.borderDashOffset || 0;
-        let offset = (points[start].x - chart.chartArea.left + state.excess + base) % period;
+        let offset = (origin + base) % period;
         if (offset < 0) offset += period;
         line.options = Object.assign({}, line.options, {borderDashOffset: offset});
     },
@@ -430,6 +449,8 @@ class RT_Plot {
             },
 
             update_time: 0.1,
+            // how often the plot scrolls; 30 lets moving dashes stutter
+            frame_rate: 60,
             background_color: [1, 1, 1, 0],
             time_ticks_color: [0.5, 0.5, 0.5],
             force_major_ticks: false,
@@ -464,6 +485,12 @@ class RT_Plot {
         // Resize handling
         const ro = new ResizeObserver(() => this.plot.resize());
         ro.observe(this.container);
+
+        // Off screen (hidden page, scrolled away): no drawing; the data keeps coming in
+        if (typeof IntersectionObserver !== 'undefined') {
+            new IntersectionObserver((entries) => this._setOnScreen(entries[entries.length - 1].isIntersecting))
+                .observe(this.container);
+        }
 
         // --- Dedicated WebSocket connection ---
         const ws = payload.websocket;
@@ -538,6 +565,14 @@ class RT_Plot {
             plugins: this.chartPlugins,
         });
 
+        // The streaming plugin collects new points and then calls update('quiet') every refresh, also for a hidden
+        // plot. Skip only that update while off screen, so the curve is complete when the plot is shown again.
+        const update = this.plot.update.bind(this.plot);
+        this.plot.update = (mode) => {
+            if (mode === 'quiet' && this._offScreen) return;
+            update(mode);
+        };
+
         // Rebuild dataset index map
         this._recomputeDatasetIndexMap();
     }
@@ -563,6 +598,7 @@ class RT_Plot {
             maintainAspectRatio: false,
             animation: false,
             normalized: true,
+            layout: {padding: this.config.layout_padding ?? 0},
             elements: {point: {radius: 0}},
             scales,
             plugins: {
@@ -628,7 +664,9 @@ class RT_Plot {
             realtime: {
                 duration: Math.floor(this.config.x_axis.window_time * 1000),
                 refresh: Math.floor(this.config.update_time * 1000),
+                frameRate: this.config.frame_rate,
                 delay: Math.floor(this.config.x_axis.pre_delay * 1000),
+                pause: !!this.paused || !!this._offScreen,
                 onRefresh: () => this._onRefresh(),
             },
             time: {
@@ -638,6 +676,7 @@ class RT_Plot {
                     hour: this.config.x_axis.display_format,
                 },
                 tooltipFormat: this.config.x_axis.display_format,
+                minUnit: "second", // wide plots would otherwise label milliseconds ("11:37:59.500 am")
                 // Only force seconds + stepSize when step_display is provided:
                 ...(step != null && {
                     unit: "second",
@@ -883,6 +922,24 @@ class RT_Plot {
     }
 
     /**
+     * Freeze the plot (incoming values are dropped while paused) or let it run again.
+     */
+    setPaused(paused) {
+        this.paused = !!paused;
+        this.plot.options.scales.x.realtime.pause = this.paused || !!this._offScreen;
+        this.plot.update("none");
+    }
+
+    /** Stop the scrolling animation while the plot cannot be seen (many plots on hidden pages cost a lot). */
+    _setOnScreen(onScreen) {
+        if (this._offScreen === !onScreen) return;
+        this._offScreen = !onScreen;
+        if (!this.plot) return;
+        this.plot.options.scales.x.realtime.pause = !!this.paused || this._offScreen;
+        this.plot.update("none");
+    }
+
+    /**
      * Change the realtime window length (seconds).
      */
     changeTimeAxisLength(seconds) {
@@ -976,7 +1033,8 @@ class RT_Plot {
             }
 
             case "update_x_axis": {
-                this.updateXAxisConfig(payload.config || {});
+                // the Python backend sends the x axis config itself as payload
+                this.updateXAxisConfig(payload?.config || payload || {});
                 break;
             }
 
@@ -1045,18 +1103,72 @@ class RT_Plot {
     _addPopoutButton() {
         const btn = document.createElement("button");
         btn.className = "rt-plot-popout-button";
-        btn.title = "Pop Out";
-        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
         this.container.appendChild(btn);
+        this._maximizeButton = btn;
+        this._setMaximizeIcon(false);
 
-        btn.addEventListener('click', () => {
-            const url = new URL('/chart-popup.html', window.location.origin);
-            url.searchParams.set('id', this.id);
-            url.searchParams.set('host', this._wsHost || 'localhost');
-            url.searchParams.set('port', this._wsPort || '8800');
-            url.searchParams.set('title', `Chart: ${this.config.title || this.id}`);
-            window.open(url.href, '_blank', 'width=900,height=500,resizable=yes');
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (e.shiftKey && !this._maximized) {
+                this._openPopupWindow();  // the old pop-out: a separate browser window (or tab)
+                return;
+            }
+            this.setMaximized(!this._maximized);
         });
+    }
+
+    _setMaximizeIcon(maximized) {
+        const btn = this._maximizeButton;
+        btn.title = maximized ? "Restore (Esc)" : "Maximize (Shift+click: own browser window)";
+        btn.innerHTML = maximized
+            ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
+            : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+    }
+
+    /**
+     * Show the plot over the whole window (inside the GUI) or put it back into its place. The plot element moves into
+     * an overlay on <body> (so no transformed parent can clip it); a placeholder keeps its place in the layout.
+     */
+    setMaximized(maximized) {
+        maximized = !!maximized;
+        if (maximized === !!this._maximized) return;
+        const el = this.container;
+        if (maximized) {
+            const rect = el.getBoundingClientRect();
+            this._placeholder = document.createElement("div");
+            this._placeholder.style.cssText = `width:${rect.width}px;height:${rect.height}px;`;
+            el.parentNode.insertBefore(this._placeholder, el);
+            this._backdrop = document.createElement("div");
+            this._backdrop.className = "rt-plot-maximized-backdrop";
+            this._backdrop.addEventListener("pointerdown", (e) => {
+                if (e.target === this._backdrop) this.setMaximized(false);
+            });
+            document.body.appendChild(this._backdrop);
+            this._backdrop.appendChild(el);
+            el.classList.add("rt-plot--maximized");
+            this._onKey = (e) => {
+                if (e.key === "Escape") this.setMaximized(false);
+            };
+            window.addEventListener("keydown", this._onKey);
+        } else {
+            el.classList.remove("rt-plot--maximized");
+            this._placeholder.replaceWith(el);
+            this._backdrop.remove();
+            this._placeholder = this._backdrop = null;
+            window.removeEventListener("keydown", this._onKey);
+        }
+        this._maximized = maximized;
+        this._setMaximizeIcon(maximized);
+        requestAnimationFrame(() => this.plot?.resize());
+    }
+
+    _openPopupWindow() {
+        const url = new URL('/chart-popup.html', window.location.origin);
+        url.searchParams.set('id', this.id);
+        url.searchParams.set('host', this._wsHost || 'localhost');
+        url.searchParams.set('port', this._wsPort || '8800');
+        url.searchParams.set('title', `Chart: ${this.config.title || this.id}`);
+        window.open(url.href, '_blank', 'popup,width=900,height=500,resizable=yes');
     }
 }
 

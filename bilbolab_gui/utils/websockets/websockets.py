@@ -34,6 +34,17 @@ def _safe_handshake(self):
 _WebSocketHandler.handshake = _safe_handshake
 
 
+# When a browser window is closed without a close frame (it just drops the connection), the library reads an empty
+# frame and prints "Client must always be masked." once per connection (every plot has one). It then closes the
+# connection, which is all that is needed: keep the message out of the terminal.
+class _NoUnmaskedWarning(logging.Filter):
+    def filter(self, record):
+        return 'Client must always be masked' not in record.getMessage()
+
+
+logging.getLogger('websocket_server.websocket_server').addFilter(_NoUnmaskedWarning())
+
+
 # ======================================================================================================================
 @callback_definition
 class WebsocketServerClient_Callbacks:

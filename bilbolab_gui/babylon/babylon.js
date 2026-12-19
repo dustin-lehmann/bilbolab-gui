@@ -711,7 +711,9 @@ export class Babylon extends Scene {
 
         // Restart the render loop (stopped on disconnect)
         if (this.engine && !this._renderLoopRunning) {
-            this.engine.runRenderLoop(() => this.scene.render());
+            this.engine.runRenderLoop(() => {
+                if (this.canvas.clientWidth) this.scene.render();  // not while on a hidden page
+            });
             this._renderLoopRunning = true;
         }
     }

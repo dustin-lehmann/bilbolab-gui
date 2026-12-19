@@ -13,6 +13,7 @@ class PageButton extends ButtonWidget {
     constructor(id, page, data = {}) {
         super(id, data);
         this.page = page;
+        this.clickDelay = 0;  // a tab has no double click: switch at once
         const favorites_context_menu_item = new ContextMenuItem('favorites',
             {name: 'Add to favorites', front_icon: '⭐'})
 
@@ -92,6 +93,7 @@ class Page {
         this.grid = document.createElement('div');
         this.grid.id = `page_${this.id}_grid`;
         this.grid.className = 'grid';
+        this.grid.dataset.guiPage = '1';  // hidden pages keep config updates back (objects.js)
 
         // Make the number of rows and columns based on the configuration
         this.grid.style.gridTemplateRows = `repeat(${this.configuration.rows}, 1fr)`;

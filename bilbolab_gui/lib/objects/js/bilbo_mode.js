@@ -250,6 +250,18 @@ export class BilboModeWidget extends Widget {
             this._fontSize = Math.max(7, Math.min(14, Math.min(baseFontSize, maxFontFromWidth)));
             this._labelGap = Math.max(1, this._circleSize * 0.05);
 
+            // The label line (font size in pt, line height ~1.25) may be taller than the space reserved above:
+            // shrink the circle (and with it the font) until circle, gap and label fit the height
+            for (let k = 0; k < 8; k++) {
+                const labelPx = this._fontSize * (4 / 3) * 1.25;
+                const ringPx = 7;  // the ring around the current mode reaches (ring gap + ring width) above the circle
+                const overflow = this._circleSize + ringPx + this._labelGap + labelPx + 6 - availableHeight;
+                if (overflow <= 0.5) break;
+                this._circleSize = Math.max(12, this._circleSize - overflow);
+                this._fontSize = Math.max(7, Math.min(this._fontSize, this._circleSize * 0.32));
+                this._labelGap = Math.max(1, this._circleSize * 0.05);
+            }
+
             // Inset border width scales with circle size
             this._currentBorderWidth = Math.max(2, Math.min(6, this._circleSize * 0.12));
         } else {

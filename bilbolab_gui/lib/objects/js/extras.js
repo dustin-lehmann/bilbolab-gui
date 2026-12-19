@@ -152,7 +152,7 @@ export class SparklineNumberWidget extends DigitalNumberWidget {
         const values = this._history || [];
         if (values.length < 2) return;
         const c = this.configuration;
-        const lo = Number(c.min_value), hi = Number(c.max_value);
+        const lo = Number(c.trace_min ?? c.min_value), hi = Number(c.trace_max ?? c.max_value);
         const span = (hi - lo) || 1;
         const n = Math.max(2, Number(c.history) || 120);
         const pad = 2;

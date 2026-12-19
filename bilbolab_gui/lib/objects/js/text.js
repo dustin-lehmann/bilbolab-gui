@@ -66,6 +66,9 @@ export class StatusWidget extends Widget {
 
     /* -------------------------------------------------------------------------------------------------------------- */
     resize() {
+        // Every page switch sends a resize event to all widgets: fitting the font is slow (it measures in a loop) and
+        // pointless on a hidden page. The event comes again when this page is shown.
+        if (!this.element?.clientWidth) return;
         for (const element of Object.values(this._elements || {})) {
             const font_size = getVerticalFittingFontSizeSingleContainer(element.name, 0, 14, 3);
             element.value.style.fontSize = `${font_size}px`;
@@ -91,6 +94,7 @@ export class StatusWidget extends Widget {
             el.name.textContent = conf.label ?? '';
             el.name.style.color = getColor(conf.label_color);
             el.value.textContent = conf.status ?? '';
+            el.value.title = conf.status ?? '';  // full text on hover when a long value is cut with an ellipsis
             el.value.style.color = getColor(conf.status_color);
             el.circle.style.backgroundColor = getColor(conf.color);
         }

@@ -30,13 +30,33 @@ function extensions() {
   }
 }
 
+// Pages reachable without ".html", as with the built front end (PAGES in utils/js/frontend.py). Without this,
+// Vite takes an extensionless path such as /gui for a module request and answers a page load with gui.js.
+const PAGES = {'/gui': '/gui.html', '/app': '/app.html'}
+
+function pages() {
+  return {
+    name: 'bilbolab-gui-pages',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const [pathname, query] = req.url.split(/\?(.*)/s)
+        const page = PAGES[pathname.replace(/\/+$/, '')]
+        if (page && (req.headers.accept || '').includes('text/html')) {
+          req.url = page + (query ? '?' + query : '')
+        }
+        next()
+      })
+    },
+  }
+}
+
 // The package folder is the front-end project: the pages (gui.html, app.html, the popups) sit next to the
 // Python modules, and lib/assets is served as the public folder (textures, 3D models, icons).
 export default defineConfig({
   root: './',
   base: './',
   publicDir: './lib/assets',
-  plugins: [extensions(), vue()],
+  plugins: [pages(), extensions(), vue()],
   resolve: {
     alias: {
       // the public API for your own widgets and 3D objects: import {Widget, registerWidget} from 'bilbolab-gui'

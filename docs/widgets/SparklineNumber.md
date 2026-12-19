@@ -46,6 +46,8 @@ Passed as keyword arguments, changed later with `widget.updateConfig(option=valu
 | `show_unused_digits` | `True` | True pads the value with dimmed leading zeros up to the width implied by min_value/max_value (fixed-width display); False shows only the digits of the value. |
 | `sparkline_color` | — | Color of the trace line and fill; RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string. None uses the theme's --sparkline-color (accent) variable. |
 | `sparkline_fill` | `True` | True shades the area under the trace (12 % opacity); False draws only the line. |
+| `trace_min` | `None` | Bottom of the trace; None: `min_value`. With `trace_min`/`trace_max` the trace can zoom in (e.g. ±45°) while the number keeps a wider range (±180°); values outside are drawn at the edge. |
+| `trace_max` | `None` | Top of the trace; None: `max_value`. |
 | `text_color` | `[1.0, 1.0, 1.0]` | Base text color of the widget (title, and the value when neither a color range nor value_color applies); RGB(A) list 0-1 (0-255 if a channel exceeds 1) or CSS color string. |
 | `title` | `''` (browser) | Label shown next to or above the value. Python default None, which is replaced by the widget_id. |
 | `title_position` | `'top'` | 'top' \| 'left': places the title above or left of the value. Default 'top' for this widget in both Python and JS. |

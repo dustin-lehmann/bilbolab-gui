@@ -355,8 +355,11 @@ class IntervalTimer:
     Automatically calculates and aligns to the next interval based on a start time.
     """
 
-    def __init__(self, interval: float, raise_race_condition_error: bool = True):
+    def __init__(self, interval: float, raise_race_condition_error: bool = True, precise: bool = True):
+        """precise=False: plain sleep (about 1 ms late at most). The precise sleep busy-waits up to 1 ms per cycle,
+        which adds up with many timers (one per plot) and holds up every other Python thread meanwhile."""
         self.interval = interval
+        self.precise = precise
         self.raise_race_condition_error = raise_race_condition_error
         self.previous_time = time.perf_counter()
 
@@ -374,7 +377,7 @@ class IntervalTimer:
             raise Exception("Race Conditions")
 
         if remaining > 0:
-            precise_sleep(remaining)
+            precise_sleep(remaining) if self.precise else time.sleep(remaining)
 
         self.previous_time = target_time  # Update for the next cycle
 

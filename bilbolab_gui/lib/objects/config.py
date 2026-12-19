@@ -229,7 +229,8 @@ class WidgetConfig(ConfigBase):
     hover_tooltip_delay: int | None = None  # ms
     tooltip_position: str | None = None  # 'top' | 'bottom'
     tooltip_gap: int | None = None  # px between the widget and its tooltip
+    highlight: dict | None = None  # coloured frame, set with Widget.setHighlight (lib/highlight.py)
 
     _optional = ('padding_left', 'padding_right', 'padding_top', 'padding_bottom', 'tooltip', 'border',
                  'border_width', 'border_style', 'disabled', 'dim', 'show_context_menu', 'description',
-                 'hover_tooltip_delay', 'tooltip_position', 'tooltip_gap')
+                 'hover_tooltip_delay', 'tooltip_position', 'tooltip_gap', 'highlight')

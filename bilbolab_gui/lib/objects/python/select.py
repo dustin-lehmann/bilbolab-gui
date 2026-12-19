@@ -91,10 +91,8 @@ class MultiSelectWidget(Widget):
         # Validate that if color is a list, its length matches options
         col = self.config["color"]
         opts = self.options
-        if isinstance(col, list) and len(col) != len(opts) and not (
-                isinstance(col, list) and all(isinstance(c, (str, list)) for c in col)
-        ):
-            # If it’s a list of colors, expect length == len(options).
+        # A list of colors (strings or RGB lists) is one per option; a single RGB list is one color for all.
+        if isinstance(col, list) and col and all(isinstance(c, (str, list)) for c in col) and len(col) != len(opts):
             self.logger.debug("Color list length does not match number of options; ignoring per-option mapping.")
 
     # ------------------------------------------------------------------------------------------------------------------

@@ -2,6 +2,7 @@ import {Callbacks, getColor, splitPath} from "../helpers.js";
 import {ContextMenu, ContextMenuItem} from "./contextmenu.js";
 import {activeGUI} from "../globals.js"
 import {EventEmitter} from "events";
+import {createHighlightFrame, renderHighlight} from '../highlight.js';
 
 const isNumber = (v) => typeof v === "number" && !Number.isNaN(v);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -781,6 +782,27 @@ export class CollapsibleContainer extends GUI_Object {
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
+/* Config updates for widgets on a hidden page are kept and applied when the page is shown: with several pages that
+   update live, most DOM work would otherwise go into pages nobody sees. Python always sends the full configuration,
+   so only the latest one matters. Values ('update') and function calls are applied at once, they may be events. */
+const heldConfigs = new Map();  // widget -> latest config
+
+/** Apply the kept config updates of all widgets whose page is visible now. Call after showing a page. */
+export function applyHeldConfigs() {
+    for (const [widget, config] of heldConfigs) {
+        if (!widget.element || !widget.element.isConnected) {
+            heldConfigs.delete(widget);  // removed meanwhile
+        } else if (!widget._onHiddenPage()) {
+            heldConfigs.delete(widget);
+            try {
+                widget.updateConfig(config);
+            } catch (e) {
+                console.error(`Applying the kept configuration of "${widget.id}" failed`, e);
+            }
+        }
+    }
+}
+
 export class Widget extends GUI_Object {
 
     /** @type {HTMLElement|null} */ container = null;
@@ -863,6 +885,30 @@ export class Widget extends GUI_Object {
 
         this.enable({enable: !this.configuration.disabled});
         this.dim(this.configuration.dim);
+        if (this.configuration.highlight || this._highlightFrame) this.setHighlight(this.configuration.highlight);
+    }
+
+    /* -------------------------------------------------------------------------------------------------------------- */
+    /** Coloured frame over the widget (lib/highlight.js); lives in the container, so widgets that rebuild their
+     * own element keep it. null removes it. */
+    /** The element the highlight frame covers: the widget's container. Widgets shown without it override this. */
+    highlightHost() {
+        return this.container;
+    }
+
+    setHighlight(highlight) {
+        this.configuration.highlight = highlight ?? null;
+        const host = this.highlightHost();
+        if (!host) return;
+        if (!this._highlightFrame) {
+            if (!highlight) return;
+            this._highlightFrame = createHighlightFrame('gui-highlight--widget');
+            host.appendChild(this._highlightFrame);
+            // the frame covers the container (inset 0), so the container is its positioning context (CSS class:
+            // works before the container is in the document, where getComputedStyle has no position yet)
+            host.classList.add('gui-highlight-host');
+        }
+        renderHighlight(this._highlightFrame, highlight);
     }
 
     /* -------------------------------------------------------------------------------------------------------------- */
@@ -910,6 +956,11 @@ export class Widget extends GUI_Object {
         super.onMessage(message);
         switch (message.type) {
             case 'update_config': {
+                if (this._onHiddenPage()) {
+                    heldConfigs.set(this, {...(heldConfigs.get(this) || {}), ...message.config});
+                    break;
+                }
+                heldConfigs.delete(this);
                 this.updateConfig(message.config);
                 break;
             }
@@ -929,7 +980,19 @@ export class Widget extends GUI_Object {
     }
 
     /* -------------------------------------------------------------------------------------------------------------- */
+    /** True while this widget sits on a page that is not shown (pages mark their grid with data-gui-page). Widgets
+     *  with children (groups) never count: their configuration decides how the children are laid out. */
+    _onHiddenPage() {
+        if (this.objects || !this.element) return false;
+        if (!this._pageGrid || !this._pageGrid.contains(this.element)) {
+            this._pageGrid = this.element.closest('[data-gui-page]');
+        }
+        return !!this._pageGrid && this._pageGrid.style.display === 'none';
+    }
+
+    /* -------------------------------------------------------------------------------------------------------------- */
     destroy() {
+        heldConfigs.delete(this);
         this.cleanupHoverTooltip();
         if (this.element && this.element.parentNode) {
             this.element.parentNode.removeChild(this.element);
@@ -1049,12 +1112,11 @@ export class Widget extends GUI_Object {
     }
 
     /* -------------------------------------------------------------------------------------------------------------- */
+    /** dim: true (strong), false, or an opacity 0..1 (e.g. 0.45 for "not live") */
     dim(dim = true) {
-        if (dim) {
-            this.container.classList.add('dim');
-        } else {
-            this.container.classList.remove('dim');
-        }
+        this.container.classList.toggle('dim', !!dim);
+        if (typeof dim === 'number') this.container.style.setProperty('--dim-opacity', String(dim));
+        else this.container.style.removeProperty('--dim-opacity');
     }
 
     /* -------------------------------------------------------------------------------------------------------------- */

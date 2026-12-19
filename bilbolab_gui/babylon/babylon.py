@@ -558,7 +558,7 @@ class BabylonVisualization:
 
         self.update_message = Babylon_UpdateMessage()
 
-        self.timer = IntervalTimer(self.Ts, raise_race_condition_error=False)
+        self.timer = IntervalTimer(self.Ts, raise_race_condition_error=False, precise=False)
 
         register_exit_callback(self.close)
 

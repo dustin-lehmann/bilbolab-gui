@@ -74,6 +74,8 @@ class StatusWidgetElement:
     status_color: list = dataclasses.field(default_factory=lambda: [1, 1, 1, 0.8])
 
     def __setattr__(self, name, value):
+        if name in self.__dict__ and self.__dict__[name] == value:
+            return  # unchanged: nothing to send
         super().__setattr__(name, value)
         for listener in list(self.__dict__.get('_listeners', ())):
             listener()
@@ -140,7 +142,31 @@ class StatusWidget(Widget):
         self._watched = current
 
     def _on_element_field_changed(self):
-        self.updateConfig()
+        if not getattr(self, '_batching', False):
+            self.updateConfig()
+
+    # ------------------------------------------------------------------------------------------------------------------
+    def setElements(self, values: dict[str, dict]):
+        """
+        Change several rows at once and send the widget once (instead of once per field):
+        ``widget.setElements({'link': {'status': 'ready', 'color': GREEN}, 'battery': {'status': '3.9 V'}})``.
+        Unknown keys are ignored; nothing is sent when nothing changed.
+        """
+        changed = False
+        self._batching = True
+        try:
+            for key, fields in values.items():
+                element = self._elements.get(key)
+                if element is None:
+                    continue
+                for name, value in fields.items():
+                    if getattr(element, name, None) != value:
+                        setattr(element, name, value)
+                        changed = True
+        finally:
+            self._batching = False
+        if changed:
+            self.updateConfig()
 
     def _on_elements_changed(self):
         # an element was added, replaced or removed

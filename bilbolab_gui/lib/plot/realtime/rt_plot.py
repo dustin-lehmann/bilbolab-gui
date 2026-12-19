@@ -238,7 +238,9 @@ class RT_PlotConfig(ConfigBase):
     legend_label_size: int | float = 6
     use_queue: bool = False
     use_local_time: bool = True
+    frame_rate: int | float = 60  # how often per second the plot scrolls
     max_points_per_dataset: int | float = 5000
+    layout_padding: Any = None  # Chart.js layout.padding, e.g. {'top': 6} (room for buttons above the plot)
 
 
 class RT_Plot_Backend:
@@ -286,7 +288,7 @@ class RT_Plot_Backend:
 
         self._thread: Optional[threading.Thread] = None
 
-        self.interval_timer = IntervalTimer(self.Ts, False)
+        self.interval_timer = IntervalTimer(self.Ts, False, precise=False)
 
         register_exit_callback(self.stop)
 

@@ -72,6 +72,7 @@ Optional extras: `pip install "bilbolab-gui[plots]"` for matplotlib figures in t
 | **Widgets** | buttons (plain, multi-state, confirm), sliders, rotary dial, select, checkbox, text and number input, joystick, digital numbers with units and trends, status lists, indicators, battery, progress, clock, images, tables with editable cells, parameter table from a dataclass, log viewer, timeline, state machine |
 | **Layout** | a grid on every page, and `Grid`, `Stack`, `Tabs`, `Collapsible` nodes that nest in each other |
 | **Plots, map, 3D** | scrolling realtime plot, line plot, a 2D map with agents and shapes that reports clicks, a 3D scene (BabylonJS) |
+| **Layout editor** | draw a GUI in the browser (`python -m bilbolab_gui.design edit my.gui.yaml`); it writes a layout file and a Python program with a function per widget to fill in |
 | **Python connection** | callbacks for each event, events a program can wait for and combine (`button.events.click.wait()`), and `widget.bind(obj, 'attribute')` to keep a widget and a value in sync |
 | **Terminal** | a command line in the page for your own commands, with nested command sets, help and a command browser |
 | **Phone and tablet** | a second page for touch: folders of pages, portrait layout, and the same commands as a list to tap |
@@ -193,6 +194,7 @@ The [wiki](https://github.com/dustin-lehmann/bilbolab-gui/wiki) has a page per t
 - [Widget reference](docs/Widget-Reference.md): every widget with all options, defaults, callbacks and an animation
 - [Layout](docs/Layout.md)
 - [Callbacks, events and bindings](docs/Callbacks-and-Bindings.md)
+- [Layout files and the editor](docs/Layout-Editor.md): draw a GUI in the browser, get a Python program to fill in
 - [Terminal and commands](docs/Terminal-and-Commands.md)
 - [Phone and tablet app](docs/Phone-and-Tablet-App.md)
 - [Plots, map and 3D](docs/Plots-Map-and-3D.md)

@@ -13,6 +13,7 @@ import {
 import {ImageWidget, UpdatableImageWidget, VideoWidget} from './js/media.js';
 import {MapWidget} from '../map/map.js';
 import {RT_Plot_Widget} from '../plot/realtime/rt_plot.js';
+import {ScopeWidget} from '../plot/realtime/scope.js';
 import {Table} from './js/table.js';
 import {PagedGroupsWidget, WidgetGroup} from './group.js';
 import {CheckboxWidget} from "./js/checkbox.js";
@@ -57,6 +58,7 @@ export let OBJECT_MAPPING = {
     'table': Table,
     'group': WidgetGroup,
     'rt_plot': RT_Plot_Widget,
+    'scope': ScopeWidget,
     'image': ImageWidget,
     'video': VideoWidget,
     'checkbox': CheckboxWidget,

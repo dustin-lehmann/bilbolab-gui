@@ -27,6 +27,7 @@ export class ButtonWidget extends Widget {
             image_width: '100%',        // max width of the bg image relative to the button
             image_height: '100%',       // max height of the bg image relative to the button
             image_opacity: 1.0,         // opacity of the background image (0..1)
+            instant_click: false,       // true: the click fires at once (no 200 ms wait for a double click)
         };
 
         this.configuration = {...default_configuration, ...this.configuration};
@@ -173,7 +174,7 @@ export class ButtonWidget extends Widget {
                 return;
             }
             if (event.detail === 1) {
-                if (!this.clickDelay) {          // no waiting for a possible double click
+                if (!this.clickDelay || this.configuration.instant_click) {  // no waiting for a double click
                     this.handleClick();
                     return;
                 }
@@ -420,7 +421,8 @@ export class MultiStateButtonWidget extends Widget {
         // derive label
         this.configuration.state = this.configuration.states.length ? this.configuration.states[this.configuration.state_index] : '';
 
-        this.state.textContent = this.configuration.state;
+        // text overrides the label (a state outside the list, e.g. 'Connecting'); the dots still show state_index
+        this.state.textContent = this.configuration.text || this.configuration.state;
         this.title.textContent = this.configuration.title;
         this._buildIndicators();
 
